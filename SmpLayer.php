@@ -99,14 +99,22 @@ class qa_html_theme_layer extends qa_html_theme_base
             return '';
         }
 
-        $html = '<div id="smp-manual-share" style="margin:12px 0;padding:12px;background:#f8f9fa;border:1px solid #dadce0;border-radius:6px;">';
-        $html .= '<div style="font-weight:bold;margin-bottom:8px;color:#333;">📢 Share to Social Media</div>';
+        $html = '<style>'
+            . '.smp-manual-share{margin:12px 0;padding:12px;background:#f8f9fa;color:#333;border:1px solid #dadce0;border-radius:6px}'
+            . '.smp-manual-share-title{font-weight:bold;margin-bottom:8px;color:inherit}'
+            . '.smp-manual-share-option{display:block;margin:4px 0;cursor:pointer}'
+            . '.smp-manual-share-option input{margin-right:6px;accent-color:#06c}'
+            . '[data-theme="dark"] .smp-manual-share{background:#292b2f;color:#dcddde;border-color:#50545a}'
+            . '[data-theme="dark"] .smp-manual-share-option input{accent-color:#609be9}'
+            . '</style>'
+            . '<div id="smp-manual-share" class="smp-manual-share">';
+        $html .= '<div class="smp-manual-share-title">📢 Share to Social Media</div>';
 
         foreach ($accounts as $accountId => $info) {
             $escapedId = htmlspecialchars($accountId, ENT_QUOTES, 'UTF-8');
             $label = htmlspecialchars($info['platform'] . ': ' . $info['name'], ENT_QUOTES, 'UTF-8');
-            $html .= '<label style="display:block;margin:4px 0;cursor:pointer;">';
-            $html .= '<input type="checkbox" name="smp_share[]" value="' . $escapedId . '" style="margin-right:6px;">';
+            $html .= '<label class="smp-manual-share-option">';
+            $html .= '<input type="checkbox" name="smp_share[]" value="' . $escapedId . '">';
             $html .= $label;
             $html .= '</label>';
         }
