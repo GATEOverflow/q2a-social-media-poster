@@ -444,7 +444,6 @@ class SmpDailyPoster
         }
 
         return [
-            'intro' => "📝 Question of the Day\n\n" . $question['title'] . "\n\n🔗 Answer & Discussion: " . $url,
             'question' => $stem,
             'options' => $pollOptions,
             'correct_option_id' => $correctOption,
