@@ -1373,7 +1373,7 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
                     foreach ($platformInfo['fields'] as $fi => $fieldKey) {
                         $fieldLabel = $platformInfo['labels'][$fi] ?? $fieldKey;
                         $credVal = $creds[$fieldKey] ?? '';
-                        if ($isSuperAdmin) {
+                        if (SmpConstants::canEditCredential($platformInfo, $fieldKey)) {
                             $fields['acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey] = [
                                 'label' => '&nbsp;&nbsp;&nbsp;' . htmlspecialchars($fieldLabel, ENT_QUOTES, 'UTF-8') . ':',
                                 'type' => 'text',
@@ -2526,7 +2526,6 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
 
     private function saveAccountSettings(string $platformId, array $platformInfo): void
     {
-        $isSuperAdmin = qa_get_logged_in_level() >= QA_USER_LEVEL_SUPER;
         $accounts = $this->getAccounts($platformId);
         $newDefaultIdx = null;
 
@@ -2539,13 +2538,14 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
                 $newDefaultIdx = $idx;
             }
 
-            // Only super admins can change credentials
-            if ($isSuperAdmin) {
-                foreach ($platformInfo['fields'] as $fieldKey) {
-                    $val = qa_post_text('smp_acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey);
-                    if ($val !== null) {
-                        $account['credentials'][$fieldKey] = $val;
-                    }
+            // Super admins can change all credentials; admins only non-secret ones (e.g. Telegram chat/topic)
+            foreach ($platformInfo['fields'] as $fieldKey) {
+                if (!SmpConstants::canEditCredential($platformInfo, $fieldKey)) {
+                    continue;
+                }
+                $val = qa_post_text('smp_acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey);
+                if ($val !== null) {
+                    $account['credentials'][$fieldKey] = $val;
                 }
             }
 

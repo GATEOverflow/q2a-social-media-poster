@@ -96,6 +96,8 @@ class SmpConstants
                 'name' => 'Telegram',
                 'fields' => ['bot_token', 'chat_id', 'message_thread_id'],
                 'labels' => ['Bot Token', 'Chat ID', 'Topic Thread ID (optional)'],
+                // Non-secret fields that admins (not just super admins) may view and edit
+                'admin_fields' => ['chat_id', 'message_thread_id'],
             ],
             self::PLATFORM_FACEBOOK => [
                 'name' => 'Facebook',
@@ -128,6 +130,19 @@ class SmpConstants
                 'labels' => ['Client ID', 'Client Secret', 'Refresh Token'],
             ],
         ];
+    }
+
+    /**
+     * Whether the logged-in user may view/edit a platform credential field: super admins can
+     * edit everything, admins only the non-secret fields listed in 'admin_fields'.
+     */
+    public static function canEditCredential(array $platformInfo, string $fieldKey): bool
+    {
+        $level = qa_get_logged_in_level();
+        if ($level >= QA_USER_LEVEL_SUPER) {
+            return true;
+        }
+        return $level >= QA_USER_LEVEL_ADMIN && in_array($fieldKey, $platformInfo['admin_fields'] ?? [], true);
     }
 
     /**
