@@ -1373,13 +1373,16 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
                     foreach ($platformInfo['fields'] as $fi => $fieldKey) {
                         $fieldLabel = $platformInfo['labels'][$fi] ?? $fieldKey;
                         $credVal = $creds[$fieldKey] ?? '';
-                        if (SmpConstants::canEditCredential($platformInfo, $fieldKey)) {
+                        if (SmpConstants::canEditCredential($platformInfo, $fieldKey, (string)$credVal)) {
                             $fields['acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey] = [
                                 'label' => '&nbsp;&nbsp;&nbsp;' . htmlspecialchars($fieldLabel, ENT_QUOTES, 'UTF-8') . ':',
                                 'type' => 'text',
                                 'value' => $credVal,
                                 'tags' => 'NAME="smp_acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey . '" SIZE="70" style="font-family:monospace;font-size:12px;"',
                             ];
+                            if (qa_get_logged_in_level() < QA_USER_LEVEL_SUPER && in_array($fieldKey, $platformInfo['admin_fill_empty_fields'] ?? [], true)) {
+                                $fields['acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey]['note'] = 'Not set yet. Once saved, only super admins can view or change it.';
+                            }
                         } else {
                             $masked = !empty($credVal) ? substr($credVal, 0, 4) . str_repeat('•', 20) : '<em>not set</em>';
                             $fields['acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey] = [
@@ -2540,7 +2543,7 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
 
             // Super admins can change all credentials; admins only non-secret ones (e.g. Telegram chat/topic)
             foreach ($platformInfo['fields'] as $fieldKey) {
-                if (!SmpConstants::canEditCredential($platformInfo, $fieldKey)) {
+                if (!SmpConstants::canEditCredential($platformInfo, $fieldKey, (string)($account['credentials'][$fieldKey] ?? ''))) {
                     continue;
                 }
                 $val = qa_post_text('smp_acct_cred_' . $platformId . '_' . $idx . '_' . $fieldKey);

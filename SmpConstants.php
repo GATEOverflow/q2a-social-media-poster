@@ -98,6 +98,8 @@ class SmpConstants
                 'labels' => ['Bot Token', 'Chat ID', 'Topic Thread ID (optional)'],
                 // Non-secret fields that admins (not just super admins) may view and edit
                 'admin_fields' => ['chat_id', 'message_thread_id'],
+                // Secret fields admins may fill in only while empty (once set, super admin only)
+                'admin_fill_empty_fields' => ['bot_token'],
             ],
             self::PLATFORM_FACEBOOK => [
                 'name' => 'Facebook',
@@ -134,15 +136,22 @@ class SmpConstants
 
     /**
      * Whether the logged-in user may view/edit a platform credential field: super admins can
-     * edit everything, admins only the non-secret fields listed in 'admin_fields'.
+     * edit everything; admins can edit the non-secret fields in 'admin_fields' and fill in the
+     * fields in 'admin_fill_empty_fields' while their stored value is empty.
      */
-    public static function canEditCredential(array $platformInfo, string $fieldKey): bool
+    public static function canEditCredential(array $platformInfo, string $fieldKey, string $currentValue = ''): bool
     {
         $level = qa_get_logged_in_level();
         if ($level >= QA_USER_LEVEL_SUPER) {
             return true;
         }
-        return $level >= QA_USER_LEVEL_ADMIN && in_array($fieldKey, $platformInfo['admin_fields'] ?? [], true);
+        if ($level < QA_USER_LEVEL_ADMIN) {
+            return false;
+        }
+        if (in_array($fieldKey, $platformInfo['admin_fields'] ?? [], true)) {
+            return true;
+        }
+        return trim($currentValue) === '' && in_array($fieldKey, $platformInfo['admin_fill_empty_fields'] ?? [], true);
     }
 
     /**
