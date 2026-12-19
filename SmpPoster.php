@@ -15,19 +15,22 @@ class SmpPoster
 
     /**
      * Bot token for posting. Network sites share the main site's bot, so an empty or malformed
-     * token falls back to the main site's (the users-prefix site) first valid Telegram token.
+     * token falls back to the first valid Telegram token of the main site ($mainPrefix, or the
+     * users-prefix site when called on a network site).
      */
-    public static function telegramBotToken(array $creds): string
+    public static function telegramBotToken(array $creds, ?string $mainPrefix = null): string
     {
         $token = trim((string)($creds['bot_token'] ?? ''));
         if (preg_match('/^\d+:[A-Za-z0-9_-]{30,}$/', $token)) {
             return $token;
         }
-        static $mainToken = null;
-        if ($mainToken === null) {
-            $mainToken = '';
-            $mainPrefix = defined('QA_MYSQL_USERS_PREFIX') ? QA_MYSQL_USERS_PREFIX : '';
-            if ($mainPrefix !== '' && $mainPrefix !== QA_MYSQL_TABLE_PREFIX && preg_match('/^\w+$/', $mainPrefix)) {
+        if ($mainPrefix === null) {
+            $mainPrefix = defined('QA_MYSQL_USERS_PREFIX') && QA_MYSQL_USERS_PREFIX !== QA_MYSQL_TABLE_PREFIX ? QA_MYSQL_USERS_PREFIX : '';
+        }
+        static $mainTokens = [];
+        if (!isset($mainTokens[$mainPrefix])) {
+            $mainTokens[$mainPrefix] = '';
+            if ($mainPrefix !== '' && preg_match('/^\w+$/', $mainPrefix)) {
                 $json = qa_db_read_one_value(qa_db_query_sub(
                     'SELECT content FROM `' . $mainPrefix . 'options` WHERE title=$',
                     SmpConstants::accountsOptionKey(SmpConstants::PLATFORM_TELEGRAM)
@@ -35,13 +38,13 @@ class SmpPoster
                 foreach (json_decode((string)$json, true) ?: [] as $account) {
                     $candidate = trim((string)($account['credentials']['bot_token'] ?? ''));
                     if (preg_match('/^\d+:[A-Za-z0-9_-]{30,}$/', $candidate)) {
-                        $mainToken = $candidate;
+                        $mainTokens[$mainPrefix] = $candidate;
                         break;
                     }
                 }
             }
         }
-        return $mainToken !== '' ? $mainToken : $token;
+        return $mainTokens[$mainPrefix] !== '' ? $mainTokens[$mainPrefix] : $token;
     }
 
     /**

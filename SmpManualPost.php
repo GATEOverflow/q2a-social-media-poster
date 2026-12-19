@@ -41,6 +41,8 @@ class SmpManualPost
         $accounts = array_filter($poster->getAllAccountsById(), function ($account) {
             return !empty($account['enabled']);
         });
+        $networkAccounts = $this->networkAccounts();
+        $selectedNetwork = [];
         $message = '';
         $postTitle = '';
         $imageUrl = '';
@@ -57,6 +59,7 @@ class SmpManualPost
             $postTitle = trim(qa_post_text('smp_manual_title'));
             $imageUrl = trim(qa_post_text('smp_manual_image_url'));
             $selected = $_POST['smp_manual_accounts'] ?? [];
+            $selectedNetwork = $_POST['smp_manual_network_accounts'] ?? [];
             if (!qa_check_form_security_code('smp-manual-post', qa_post_text('code'))) {
                 $message = 'The form expired. Reload the page and try again.';
             } else {
@@ -66,15 +69,23 @@ class SmpManualPost
                     $message = 'Enter a post message between 1 and 5,000 characters.';
                 } elseif ($imageUrl !== '' && (!filter_var($imageUrl, FILTER_VALIDATE_URL) || parse_url($imageUrl, PHP_URL_SCHEME) !== 'https')) {
                     $message = 'The image URL must be a valid HTTPS URL.';
-                } elseif (!is_array($selected) || !$selected) {
+                } elseif (!is_array($selected) || !is_array($selectedNetwork) || (!$selected && !$selectedNetwork)) {
                     $message = 'Select at least one social media account.';
                 } else {
                     $results = [];
+                    $targets = [];
                     foreach (array_unique(array_map('strval', $selected)) as $accountId) {
-                        if (!isset($accounts[$accountId])) {
-                            continue;
+                        if (isset($accounts[$accountId])) {
+                            $targets[] = $accounts[$accountId];
                         }
-                        $account = $accounts[$accountId];
+                    }
+                    foreach (array_unique(array_map('strval', $selectedNetwork)) as $networkKey) {
+                        if (isset($networkAccounts[$networkKey])) {
+                            $targets[] = $networkAccounts[$networkKey];
+                        }
+                    }
+                    foreach ($targets as $account) {
+                        $accountId = $account['id'];
                         $platform = $account['_platform'] ?? '';
                         $accountMessage = $this->formatEditorMessage($editorContent, $editorFormat, $platform, $postText);
                         try {
@@ -89,6 +100,7 @@ class SmpManualPost
                             $result = ['success' => false, 'error' => $e->getMessage()];
                         }
                         $results[] = [
+                            'site' => $account['_site_title'] ?? '',
                             'account' => $account['name'] ?? $accountId,
                             'platform' => SmpConstants::getPlatforms()[$platform]['name'] ?? $platform,
                             'success' => !empty($result['success']),
@@ -123,7 +135,7 @@ class SmpManualPost
                 $results = json_decode($flash, true) ?: [];
                 $items = '';
                 foreach ($results as $result) {
-                    $label = htmlspecialchars($result['platform'] . ' / ' . $result['account'], ENT_QUOTES, 'UTF-8');
+                    $label = htmlspecialchars((!empty($result['site']) ? $result['site'] . ' / ' : '') . $result['platform'] . ' / ' . $result['account'], ENT_QUOTES, 'UTF-8');
                     $state = !empty($result['success']) ? 'Posted' : 'Failed: ' . ($result['error'] ?? 'unknown error');
                     $color = !empty($result['success']) ? '#137333' : '#b3261e';
                     $items .= '<li><strong>' . $label . ':</strong> <span style="color:' . $color . '">' . htmlspecialchars($state, ENT_QUOTES, 'UTF-8') . '</span></li>';
@@ -151,6 +163,25 @@ class SmpManualPost
             $checks .= '</fieldset>';
         }
 
+        if ($networkAccounts) {
+            $checks .= '<fieldset style="border:1px solid #dadce0;border-radius:6px;padding:10px 14px;margin:10px 0">'
+                . '<legend style="font-weight:600;padding:0 6px">Network sites</legend>'
+                . '<label style="display:block;margin:4px 0 8px"><input id="smp-manual-select-network" type="checkbox"> Select all network site accounts</label>';
+            $siteTitle = null;
+            foreach ($networkAccounts as $key => $account) {
+                if ($account['_site_title'] !== $siteTitle) {
+                    $siteTitle = $account['_site_title'];
+                    $checks .= '<div style="font-weight:600;margin:8px 0 2px">' . htmlspecialchars($siteTitle, ENT_QUOTES, 'UTF-8') . '</div>';
+                }
+                $label = htmlspecialchars((SmpConstants::getPlatforms()[$account['_platform']]['name'] ?? $account['_platform'])
+                    . ' / ' . ($account['name'] ?? $account['id']), ENT_QUOTES, 'UTF-8');
+                $checked = is_array($selectedNetwork) && in_array($key, $selectedNetwork, true) ? ' checked' : '';
+                $checks .= '<label style="display:inline-flex;align-items:center;gap:7px;margin:5px 16px 5px 0"><input type="checkbox" name="smp_manual_network_accounts[]" value="'
+                    . htmlspecialchars($key, ENT_QUOTES, 'UTF-8') . '"' . $checked . '> ' . $label . '</label>';
+            }
+            $checks .= '</fieldset>';
+        }
+
         $editorField = qa_editor_load_field($editor, $content, $editorContent, $editorFormat, 'smp_manual_message', 9);
         $editorField['label'] = 'Message';
         $updateScript = method_exists($editor, 'update_script') ? $editor->update_script('smp_manual_message') : '';
@@ -173,7 +204,8 @@ class SmpManualPost
                 'accounts' => [
                     'type' => 'custom',
                     'html' => '<label><input id="smp-manual-select-all" type="checkbox"> Select all enabled accounts</label>' . $checks
-                        . '<script>document.getElementById("smp-manual-select-all")?.addEventListener("change",function(){document.querySelectorAll("input[name^=smp_manual_accounts]").forEach(function(c){c.checked=this.checked;},this)});</script>',
+                        . '<script>document.getElementById("smp-manual-select-all")?.addEventListener("change",function(){document.querySelectorAll("input[name^=smp_manual_accounts]").forEach(function(c){c.checked=this.checked;},this)});'
+                        . 'document.getElementById("smp-manual-select-network")?.addEventListener("change",function(){document.querySelectorAll("input[name^=smp_manual_network_accounts]").forEach(function(c){c.checked=this.checked;},this)});</script>',
                 ],
             ],
             'buttons' => [
@@ -185,6 +217,52 @@ class SmpManualPost
             'hidden' => ['code' => qa_html(qa_get_form_security_code('smp-manual-post'))],
         ];
         return $content;
+    }
+
+    /**
+     * Enabled Telegram and Facebook accounts of the other network sites, keyed "prefix|accountId".
+     * Only available on the main site; only stateless platforms are offered, since token
+     * refreshes of other platforms would be saved into the main site's options.
+     */
+    private function networkAccounts(): array
+    {
+        if (defined('QA_MYSQL_USERS_PREFIX') && QA_MYSQL_USERS_PREFIX !== QA_MYSQL_TABLE_PREFIX) {
+            return [];
+        }
+        $platforms = [SmpConstants::PLATFORM_TELEGRAM, SmpConstants::PLATFORM_FACEBOOK];
+        $result = [];
+        $tables = qa_db_read_all_values(qa_db_query_sub('SHOW TABLES'));
+        foreach ($tables as $table) {
+            $prefix = substr($table, 0, -strlen('options'));
+            if (substr($table, -strlen('_options')) !== '_options' || $prefix === QA_MYSQL_TABLE_PREFIX
+                || !preg_match('/^\w+_$/', $prefix) || !in_array($prefix . 'posts', $tables, true)) {
+                continue;
+            }
+            $options = qa_db_read_all_assoc(qa_db_query_sub(
+                'SELECT title, content FROM `' . $prefix . 'options` WHERE title IN ($)',
+                array_merge(['site_title'], array_map([SmpConstants::class, 'accountsOptionKey'], $platforms))
+            ), 'title', 'content');
+            foreach ($platforms as $platform) {
+                foreach (json_decode((string)($options[SmpConstants::accountsOptionKey($platform)] ?? ''), true) ?: [] as $account) {
+                    if (empty($account['enabled']) || empty($account['id'])) {
+                        continue;
+                    }
+                    if ($platform === SmpConstants::PLATFORM_TELEGRAM) {
+                        if (trim((string)($account['credentials']['chat_id'] ?? '')) === '') {
+                            continue;
+                        }
+                        $account['credentials']['bot_token'] = SmpPoster::telegramBotToken($account['credentials'], QA_MYSQL_TABLE_PREFIX);
+                    }
+                    $account['_platform'] = $platform;
+                    $account['_site_title'] = (string)($options['site_title'] ?? $prefix);
+                    $result[$prefix . '|' . $account['id']] = $account;
+                }
+            }
+        }
+        uasort($result, function ($a, $b) {
+            return strcasecmp($a['_site_title'], $b['_site_title']);
+        });
+        return $result;
     }
 
     private function editorText(string $editorContent, string $editorFormat): string
