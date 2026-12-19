@@ -14,6 +14,37 @@ class SmpPoster
     }
 
     /**
+     * Bot token for posting. Network sites share the main site's bot, so an empty or malformed
+     * token falls back to the main site's (the users-prefix site) first valid Telegram token.
+     */
+    public static function telegramBotToken(array $creds): string
+    {
+        $token = trim((string)($creds['bot_token'] ?? ''));
+        if (preg_match('/^\d+:[A-Za-z0-9_-]{30,}$/', $token)) {
+            return $token;
+        }
+        static $mainToken = null;
+        if ($mainToken === null) {
+            $mainToken = '';
+            $mainPrefix = defined('QA_MYSQL_USERS_PREFIX') ? QA_MYSQL_USERS_PREFIX : '';
+            if ($mainPrefix !== '' && $mainPrefix !== QA_MYSQL_TABLE_PREFIX && preg_match('/^\w+$/', $mainPrefix)) {
+                $json = qa_db_read_one_value(qa_db_query_sub(
+                    'SELECT content FROM `' . $mainPrefix . 'options` WHERE title=$',
+                    SmpConstants::accountsOptionKey(SmpConstants::PLATFORM_TELEGRAM)
+                ), true);
+                foreach (json_decode((string)$json, true) ?: [] as $account) {
+                    $candidate = trim((string)($account['credentials']['bot_token'] ?? ''));
+                    if (preg_match('/^\d+:[A-Za-z0-9_-]{30,}$/', $candidate)) {
+                        $mainToken = $candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        return $mainToken !== '' ? $mainToken : $token;
+    }
+
+    /**
      * Get all accounts for a platform.
      */
     public function getAccounts(string $platform): array
@@ -324,7 +355,7 @@ class SmpPoster
      */
     private function postToTelegram(array $creds, string $message, ?string $imageUrl = null, array $extra = []): array
     {
-        $botToken = $creds['bot_token'] ?? '';
+        $botToken = self::telegramBotToken($creds);
         $chatId = $creds['chat_id'] ?? '';
         $messageThreadId = $creds['message_thread_id'] ?? '';
 

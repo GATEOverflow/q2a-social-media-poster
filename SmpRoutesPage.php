@@ -91,12 +91,13 @@ class SmpRoutesPage
     private function telegramLink(array $creds, array &$chatNames): string
     {
         $chatId = (string)($creds['chat_id'] ?? '');
-        if ($chatId === '' || empty($creds['bot_token'])) {
+        $botToken = SmpPoster::telegramBotToken($creds);
+        if ($chatId === '' || $botToken === '') {
             return '';
         }
         if (!array_key_exists($chatId, $chatNames)) {
             $chatNames[$chatId] = '';
-            $ch = curl_init('https://api.telegram.org/bot' . urlencode($creds['bot_token']) . '/getChat');
+            $ch = curl_init('https://api.telegram.org/bot' . urlencode($botToken) . '/getChat');
             curl_setopt_array($ch, [
                 CURLOPT_POST => true,
                 CURLOPT_POSTFIELDS => http_build_query(['chat_id' => $chatId]),
