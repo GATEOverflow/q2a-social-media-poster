@@ -151,6 +151,11 @@ By default, daily posts are triggered on the first page load after the configure
 0 * * * * php /path/to/qa-plugin/social-media-poster/cron.php --key=YOUR_SECRET_KEY > /dev/null 2>&1
 ```
 
+For another network site that shares this plugin directory (e.g. via a `qa-plugin` symlink), add a separate entry with that site's base directory and its own cron key:
+```bash
+0 * * * * php /path/to/qa-plugin/social-media-poster/cron.php --site-base=/path/to/site --key=SITE_SECRET_KEY > /dev/null 2>&1
+```
+
 The script runs every hour but only posts when the configured hour is reached and the post hasn't been made today. This ensures posts happen within the first minute of the configured hour.
 
 **Without cron**, the plugin falls back to page-load triggering — posts happen on the first visitor page load after the configured hour.

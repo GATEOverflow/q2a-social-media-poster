@@ -7,6 +7,8 @@
  *     0 * * * * curl -s "https://yoursite.com/qa-plugin/social-media-poster/cron.php?key=YOUR_SECRET_KEY"
  *   Or via CLI:
  *     0 * * * * php /path/to/qa-plugin/social-media-poster/cron.php --key=YOUR_SECRET_KEY
+ *   For another network site sharing this plugin directory, pass its base directory:
+ *     0 * * * * php /path/to/qa-plugin/social-media-poster/cron.php --site-base=/path/to/site --key=SITE_SECRET_KEY
  *
  * The script checks the configured posting hour internally, so running hourly
  * ensures posts happen at exactly the right time without extra cron entries.
@@ -19,15 +21,17 @@ if ($sysTz && in_array($sysTz, timezone_identifiers_list())) {
     date_default_timezone_set($sysTz);
 }
 
-// Determine secret key from CLI argument or HTTP query string
+// Determine secret key (and, on the CLI, an optional network site base) from arguments
 $cronKey = null;
+$siteBase = dirname(__DIR__, 2);
 
 if (php_sapi_name() === 'cli') {
-    // CLI mode: parse --key=VALUE from arguments
+    // CLI mode: parse --key=VALUE and --site-base=PATH from arguments
     foreach ($argv as $arg) {
         if (strpos($arg, '--key=') === 0) {
             $cronKey = substr($arg, 6);
-            break;
+        } elseif (strpos($arg, '--site-base=') === 0) {
+            $siteBase = substr($arg, 12);
         }
     }
 } else {
@@ -36,7 +40,12 @@ if (php_sapi_name() === 'cli') {
 }
 
 // Bootstrap Q2A
-define('QA_BASE_DIR', dirname(dirname(dirname(__FILE__))) . '/');
+$siteBase = realpath($siteBase);
+if ($siteBase === false || !is_file($siteBase . '/qa-include/qa-base.php')) {
+    http_response_code(500);
+    die('Invalid Q2A site base');
+}
+define('QA_BASE_DIR', $siteBase . '/');
 
 if (!file_exists(QA_BASE_DIR . 'qa-config.php')) {
     http_response_code(500);
