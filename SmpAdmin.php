@@ -537,8 +537,12 @@ class SmpAdmin
         $serverUtcOffset = date('P');
         date_default_timezone_set($prevTz); // restore
 
+        $postingTz = new DateTimeZone(SmpConstants::postingTimezone());
+        $postingNow = new DateTime('now', $postingTz);
         $tzNote = '<span style="font-size:12px;">'
-            . 'Server: <strong>' . htmlspecialchars($serverTime) . '</strong> '
+            . 'Posting hours use: <strong>' . htmlspecialchars($postingNow->format('Y-m-d H:i:s')) . '</strong> '
+            . htmlspecialchars($postingTz->getName()) . ' (UTC' . $postingNow->format('P') . ')'
+            . ' &nbsp;|&nbsp; Server: <strong>' . htmlspecialchars($serverTime) . '</strong> '
             . htmlspecialchars($systemTz) . ' (' . $serverAbbr . ', UTC' . $serverUtcOffset . ')'
             . ' &nbsp;|&nbsp; <span id="smp-user-tz"></span>'
             . '</span>'

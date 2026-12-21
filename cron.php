@@ -12,14 +12,9 @@
  *
  * The script checks the configured posting hour internally, so running hourly
  * ensures posts happen at exactly the right time without extra cron entries.
+ * Posting hours are in the smp_timezone option's time zone (default Asia/Kolkata), so
+ * on a UTC server run it at minute 30 to start at the top of each IST hour.
  */
-
-// Use system timezone (PHP may default to UTC even if system is IST)
-$sysTz = @trim(shell_exec('cat /etc/timezone 2>/dev/null'))
-    ?: @trim(shell_exec("timedatectl 2>/dev/null | grep 'Time zone' | awk '{print $3}'"));
-if ($sysTz && in_array($sysTz, timezone_identifiers_list())) {
-    date_default_timezone_set($sysTz);
-}
 
 // Determine secret key (and, on the CLI, an optional network site base) from arguments
 $cronKey = null;
@@ -70,6 +65,7 @@ if (!hash_equals($expectedKey, (string)$cronKey)) {
 // Run daily posts
 require_once __DIR__ . '/SmpConstants.php';
 require_once __DIR__ . '/SmpDailyPoster.php';
+SmpConstants::applyPostingTimezone();
 
 $poster = new SmpDailyPoster();
 $poster->load_module(__DIR__ . '/', '');

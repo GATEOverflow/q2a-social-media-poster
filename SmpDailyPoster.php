@@ -32,12 +32,7 @@ class SmpDailyPoster
     {
         require_once $this->directory . 'SmpConstants.php';
 
-        // Use system timezone (PHP may default to UTC even if system is IST)
-        $sysTz = @trim(shell_exec('cat /etc/timezone 2>/dev/null'))
-            ?: @trim(shell_exec("timedatectl 2>/dev/null | grep 'Time zone' | awk '{print $3}'"));
-        if ($sysTz && in_array($sysTz, timezone_identifiers_list())) {
-            date_default_timezone_set($sysTz);
-        }
+        SmpConstants::applyPostingTimezone();
 
         $currentHour = (int)date('G');
         $today = date('Y-m-d');

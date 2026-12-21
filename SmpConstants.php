@@ -79,6 +79,8 @@ class SmpConstants
     const OPT_QUOTE_PROMPT = 'smp_quote_prompt';
     const OPT_HISTORY_ENABLED = 'smp_history_enabled';
     const OPT_CRON_KEY = 'smp_cron_key';
+    const OPT_TIMEZONE = 'smp_timezone';
+    const DEFAULT_TIMEZONE = 'Asia/Kolkata';
 
     // Manual share settings
     const OPT_MANUAL_SHARE_LEVEL = 'smp_manual_share_level';
@@ -308,6 +310,21 @@ class SmpConstants
     /**
      * Generate a unique account ID.
      */
+    /**
+     * Posting hours and "today" follow this time zone (option smp_timezone, default IST),
+     * independent of the server's system time zone.
+     */
+    public static function postingTimezone(): string
+    {
+        $tz = trim((string)qa_opt(self::OPT_TIMEZONE));
+        return in_array($tz, timezone_identifiers_list(), true) ? $tz : self::DEFAULT_TIMEZONE;
+    }
+
+    public static function applyPostingTimezone(): void
+    {
+        date_default_timezone_set(self::postingTimezone());
+    }
+
     public static function generateAccountId(string $platform): string
     {
         return $platform . '_' . substr(md5(uniqid('', true)), 0, 8);
