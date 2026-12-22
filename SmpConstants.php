@@ -77,6 +77,9 @@ class SmpConstants
     const OPT_QUOTE_HOUR = 'smp_quote_hour';
     const OPT_QUOTE_LAST_RUN = 'smp_quote_last_run';
     const OPT_QUOTE_PROMPT = 'smp_quote_prompt';
+    // Which tagged library quotes this site may use besides untagged ones (see quotes-library.txt)
+    const OPT_QUOTE_AUDIENCE = 'smp_quote_audience';
+    const QUOTE_AUDIENCES = ['' => 'General quotes only', 'cse' => 'CSE', 'ee' => 'EE', 'ece' => 'ECE', 'me' => 'ME', 'civil' => 'Civil', 'aptitude' => 'Aptitude'];
     const OPT_HISTORY_ENABLED = 'smp_history_enabled';
     const OPT_CRON_KEY = 'smp_cron_key';
     const OPT_TIMEZONE = 'smp_timezone';

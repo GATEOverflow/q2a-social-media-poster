@@ -1,39 +1,41 @@
 # Quote of the Day library: one quote per line as  text | author
 # Lines starting with # are ignored. Duplicates (same words) are skipped on import.
+# Optional third field: comma-separated audiences (cse, ee, ece, me, civil, aptitude). Tagged quotes are
+# only posted on sites whose 'Library quotes for' setting matches; untagged quotes go to every site.
 
 We can only see a short distance ahead, but we can see plenty there that needs to be done. | Alan Turing
 Simplicity is prerequisite for reliability. | Edsger W. Dijkstra
-Program testing can be used to show the presence of bugs, but never to show their absence. | Edsger W. Dijkstra
-The question of whether a computer can think is no more interesting than the question of whether a submarine can swim. | Edsger W. Dijkstra
-Beware of bugs in the above code; I have only proved it correct, not tried it. | Donald Knuth
-An algorithm must be seen to be believed. | Donald Knuth
-Science is what we understand well enough to explain to a computer. Art is everything else we do. | Donald Knuth
-Premature optimization is the root of all evil. | Donald Knuth
-Computers are good at following instructions, but not at reading your mind. | Donald Knuth
-Programs must be written for people to read, and only incidentally for machines to execute. | Harold Abelson
-Controlling complexity is the essence of computer programming. | Brian Kernighan
-Everyone knows that debugging is twice as hard as writing a program in the first place. So if you're as clever as you can be when you write it, how will you ever debug it? | Brian Kernighan
-Talk is cheap. Show me the code. | Linus Torvalds
-Bad programmers worry about the code. Good programmers worry about data structures and their relationships. | Linus Torvalds
+Program testing can be used to show the presence of bugs, but never to show their absence. | Edsger W. Dijkstra | cse
+The question of whether a computer can think is no more interesting than the question of whether a submarine can swim. | Edsger W. Dijkstra | cse
+Beware of bugs in the above code; I have only proved it correct, not tried it. | Donald Knuth | cse
+An algorithm must be seen to be believed. | Donald Knuth | cse
+Science is what we understand well enough to explain to a computer. Art is everything else we do. | Donald Knuth | cse
+Premature optimization is the root of all evil. | Donald Knuth | cse
+Computers are good at following instructions, but not at reading your mind. | Donald Knuth | cse
+Programs must be written for people to read, and only incidentally for machines to execute. | Harold Abelson | cse
+Controlling complexity is the essence of computer programming. | Brian Kernighan | cse
+Everyone knows that debugging is twice as hard as writing a program in the first place. So if you're as clever as you can be when you write it, how will you ever debug it? | Brian Kernighan | cse
+Talk is cheap. Show me the code. | Linus Torvalds | cse
+Bad programmers worry about the code. Good programmers worry about data structures and their relationships. | Linus Torvalds | cse
 The best way to predict the future is to invent it. | Alan Kay
 Simple things should be simple, complex things should be possible. | Alan Kay
-Any fool can write code that a computer can understand. Good programmers write code that humans can understand. | Martin Fowler
-There are two ways of constructing a software design: make it so simple that there are obviously no deficiencies, or so complicated that there are no obvious deficiencies. | C. A. R. Hoare
-Inside every large program is a small program struggling to get out. | C. A. R. Hoare
+Any fool can write code that a computer can understand. Good programmers write code that humans can understand. | Martin Fowler | cse
+There are two ways of constructing a software design: make it so simple that there are obviously no deficiencies, or so complicated that there are no obvious deficiencies. | C. A. R. Hoare | cse
+Inside every large program is a small program struggling to get out. | C. A. R. Hoare | cse
 The most dangerous phrase in the language is: we've always done it this way. | Grace Hopper
 A ship in port is safe, but that's not what ships are built for. | Grace Hopper
-The function of good software is to make the complex appear to be simple. | Grady Booch
+The function of good software is to make the complex appear to be simple. | Grady Booch | cse
 Make it work, make it right, make it fast. | Kent Beck
-Optimism is an occupational hazard of programming; feedback is the treatment. | Kent Beck
+Optimism is an occupational hazard of programming; feedback is the treatment. | Kent Beck | cse
 Fools ignore complexity. Pragmatists suffer it. Some can avoid it. Geniuses remove it. | Alan Perlis
-A language that doesn't affect the way you think about programming is not worth knowing. | Alan Perlis
+A language that doesn't affect the way you think about programming is not worth knowing. | Alan Perlis | cse
 Simplicity does not precede complexity, but follows it. | Alan Perlis
-One of my most productive days was throwing away 1000 lines of code. | Ken Thompson
+One of my most productive days was throwing away 1000 lines of code. | Ken Thompson | cse
 When in doubt, use brute force. | Ken Thompson
-To iterate is human, to recurse divine. | L. Peter Deutsch
-There are only two hard things in Computer Science: cache invalidation and naming things. | Phil Karlton
+To iterate is human, to recurse divine. | L. Peter Deutsch | cse
+There are only two hard things in Computer Science: cache invalidation and naming things. | Phil Karlton | cse
 In theory, there is no difference between theory and practice. In practice, there is. | Jan L. A. van de Snepscheut
-The only way to learn a new programming language is by writing programs in it. | Dennis Ritchie
+The only way to learn a new programming language is by writing programs in it. | Dennis Ritchie | cse
 The cheapest, fastest, and most reliable components are those that aren't there. | Gordon Bell
 The purpose of computing is insight, not numbers. | Richard Hamming
 If you don't work on important problems, it's not likely that you'll do important work. | Richard Hamming
@@ -184,7 +186,7 @@ Confusion is the feeling of your brain reorganising. Stay with it a little longe
 Learn each topic till it feels obvious. Obvious is what you can do under exam pressure. | GATE Overflow
 Standard textbooks are slow to read and quick to pay back. | GATE Overflow
 Notes in your own words are worth more than perfect notes copied from someone else. | GATE Overflow
-Connect topics. The pumping lemma, pigeonholes and hashing are all about running out of room. | GATE Overflow
+Connect topics. The pumping lemma, pigeonholes and hashing are all about running out of room. | GATE Overflow | cse
 Understanding is the shortcut you are looking for. | GATE Overflow
 Every formula has a story. Learn the story, and the formula writes itself. | GATE Overflow
 When two topics seem unrelated, look for the common idea. That is where insight lives. | GATE Overflow
@@ -271,7 +273,7 @@ The world will still be there after your study session. Your concentration may n
 Protect your mornings; they are often your sharpest hours. | GATE Overflow
 Attention is the real currency of preparation. Spend it carefully. | GATE Overflow
 When your mind wanders, write the thought down and return to the problem. | GATE Overflow
-A focused hour of algorithms is worth three hours of half-watching lectures. | GATE Overflow
+A focused hour of algorithms is worth three hours of half-watching lectures. | GATE Overflow | cse
 
 # ---- Time management ----
 Plan the day the night before. Mornings are for doing, not deciding. | GATE Overflow
@@ -327,10 +329,10 @@ You are building a skill, not just preparing for a single morning. | GATE Overfl
 # ---- Curiosity and learning ----
 Learn for understanding and the marks will follow; learn only for marks and both may slip away. | GATE Overflow
 Every topic is interesting once you ask the right question about it. | GATE Overflow
-Read beyond the question. Why does this algorithm work, and when would it fail? | GATE Overflow
+Read beyond the question. Why does this algorithm work, and when would it fail? | GATE Overflow | cse
 Curiosity is the cheapest and most powerful study tool you have. | GATE Overflow
 The best students are the ones who enjoy being wrong for a moment because it means they're about to learn. | GATE Overflow
-Implement what you learn. A sorting algorithm you have coded is a sorting algorithm you remember. | GATE Overflow
+Implement what you learn. A sorting algorithm you have coded is a sorting algorithm you remember. | GATE Overflow | cse
 Learn the history of an idea. Knowing why it was invented makes it easier to understand. | GATE Overflow
 Ask the second question: after "how", ask "why this way and not another?" | GATE Overflow
 Knowledge grows when it is shared. Explain a topic to someone this week. | GATE Overflow
@@ -342,90 +344,90 @@ Notice what confuses you. Confusion points exactly to what you need to learn nex
 Don't just collect resources. Finish one good resource. | GATE Overflow
 
 # ---- Algorithms and data structures ----
-Life is like Dijkstra's algorithm: always settle the closest thing you can finish, then expand. | GATE Overflow
-Your preparation is a dynamic programming problem: today's work is built on yesterday's solved subproblems. | GATE Overflow
-Be a greedy algorithm with your daily goals and a dynamic programmer with your long-term plan. | GATE Overflow
-Divide and conquer the syllabus: split it until each piece is small enough to master in a day. | GATE Overflow
-Backtrack when a path fails. That is not defeat; it is how search algorithms find answers. | GATE Overflow
-Every recursion needs a base case. Every study plan needs a first step. | GATE Overflow
+Life is like Dijkstra's algorithm: always settle the closest thing you can finish, then expand. | GATE Overflow | cse
+Your preparation is a dynamic programming problem: today's work is built on yesterday's solved subproblems. | GATE Overflow | cse
+Be a greedy algorithm with your daily goals and a dynamic programmer with your long-term plan. | GATE Overflow | cse
+Divide and conquer the syllabus: split it until each piece is small enough to master in a day. | GATE Overflow | cse
+Backtrack when a path fails. That is not defeat; it is how search algorithms find answers. | GATE Overflow | cse
+Every recursion needs a base case. Every study plan needs a first step. | GATE Overflow | cse
 Amortised analysis applies to effort too: a few hard days pay for many smooth ones. | GATE Overflow
-A heap always knows its top priority. Do you? | GATE Overflow
-Like binary search, halve your doubt with each question you ask. | GATE Overflow
-Hash your doubts into a notebook so you can look them up in constant time later. | GATE Overflow
-A balanced tree stays fast because it never lets one side grow too tall. Balance your subjects too. | GATE Overflow
+A heap always knows its top priority. Do you? | GATE Overflow | cse
+Like binary search, halve your doubt with each question you ask. | GATE Overflow | cse
+Hash your doubts into a notebook so you can look them up in constant time later. | GATE Overflow | cse
+A balanced tree stays fast because it never lets one side grow too tall. Balance your subjects too. | GATE Overflow | cse
 Memoise your mistakes so you never have to compute them again. | GATE Overflow
 The longest common subsequence between toppers is consistency. | GATE Overflow
-Breadth-first through the syllabus first, then depth-first into the hard topics. | GATE Overflow
-A stack remembers the latest; a queue remembers the earliest. Revision needs both. | GATE Overflow
-The minimum spanning tree of preparation: connect every topic with the least wasted effort. | GATE Overflow
-Union-find teaches a life lesson: connect related ideas and you'll find answers faster. | GATE Overflow
-Topological order matters: learn prerequisites before the topics that depend on them. | GATE Overflow
-An O(n log n) habit beats an O(n²) cram. | GATE Overflow
-Like quicksort, pick a good pivot topic each day and everything else falls into place around it. | GATE Overflow
-Even the best algorithm needs correct input. Feed your brain good sources. | GATE Overflow
+Breadth-first through the syllabus first, then depth-first into the hard topics. | GATE Overflow | cse
+A stack remembers the latest; a queue remembers the earliest. Revision needs both. | GATE Overflow | cse
+The minimum spanning tree of preparation: connect every topic with the least wasted effort. | GATE Overflow | cse
+Union-find teaches a life lesson: connect related ideas and you'll find answers faster. | GATE Overflow | cse
+Topological order matters: learn prerequisites before the topics that depend on them. | GATE Overflow | cse
+An O(n log n) habit beats an O(n²) cram. | GATE Overflow | cse
+Like quicksort, pick a good pivot topic each day and everything else falls into place around it. | GATE Overflow | cse
+Even the best algorithm needs correct input. Feed your brain good sources. | GATE Overflow | cse
 The worst case is rare. Prepare for it, but don't live in it. | GATE Overflow
 Don't optimise before it works. First understand, then speed up. | GATE Overflow
-A linked list grows one node at a time. So does your knowledge. | GATE Overflow
-In graph terms, every topic you master adds edges to the topics you know. Soon everything is connected. | GATE Overflow
-Invariants keep algorithms correct. Keep a few for yourself: sleep, revise, practise. | GATE Overflow
-A loop without progress is an infinite loop. Make sure every study session moves something forward. | GATE Overflow
+A linked list grows one node at a time. So does your knowledge. | GATE Overflow | cse
+In graph terms, every topic you master adds edges to the topics you know. Soon everything is connected. | GATE Overflow | cse
+Invariants keep algorithms correct. Keep a few for yourself: sleep, revise, practise. | GATE Overflow | cse
+A loop without progress is an infinite loop. Make sure every study session moves something forward. | GATE Overflow | cse
 Greedy works when local choices lead to the global best. Daily consistency is one of those cases. | GATE Overflow
 The master theorem solves recurrences. Patience solves preparation. | GATE Overflow
-Your mistakes are test cases. Run them again until your solution passes all of them. | GATE Overflow
+Your mistakes are test cases. Run them again until your solution passes all of them. | GATE Overflow | cse
 
 # ---- Operating systems, networks, databases ----
-Avoid deadlock in your plan: never wait on motivation while motivation waits on progress. | GATE Overflow
-Context switching is expensive for CPUs and for students. Finish a topic before jumping. | GATE Overflow
-Schedule your subjects like a fair CPU scheduler: nobody starves, the important ones get priority. | GATE Overflow
-Thrashing happens when you load too many topics at once. Keep your working set small. | GATE Overflow
-A semaphore for your phone: one permit per study block, and it is not yours. | GATE Overflow
-Paging works because of locality. Revise related topics together. | GATE Overflow
-Like TCP, preparation needs acknowledgements: test yourself to confirm the lesson arrived. | GATE Overflow
+Avoid deadlock in your plan: never wait on motivation while motivation waits on progress. | GATE Overflow | cse
+Context switching is expensive for CPUs and for students. Finish a topic before jumping. | GATE Overflow | cse
+Schedule your subjects like a fair CPU scheduler: nobody starves, the important ones get priority. | GATE Overflow | cse
+Thrashing happens when you load too many topics at once. Keep your working set small. | GATE Overflow | cse
+A semaphore for your phone: one permit per study block, and it is not yours. | GATE Overflow | cse
+Paging works because of locality. Revise related topics together. | GATE Overflow | cse
+Like TCP, preparation needs acknowledgements: test yourself to confirm the lesson arrived. | GATE Overflow | cse
 Congestion control applies to study too: increase load slowly, back off when you burn out. | GATE Overflow
-Every packet finds its route eventually. So will you, if you keep forwarding. | GATE Overflow
-Normalise your notes: one fact in one place, no redundant copies to keep in sync. | GATE Overflow
+Every packet finds its route eventually. So will you, if you keep forwarding. | GATE Overflow | cse
+Normalise your notes: one fact in one place, no redundant copies to keep in sync. | GATE Overflow | cse
 Commit your learning daily. Uncommitted work can be lost in a crash. | GATE Overflow
 ACID for preparation: atomic goals, consistent routine, isolated focus, durable revision. | GATE Overflow
 Indexes make lookups fast. Short notes are the index of your preparation. | GATE Overflow
-A good join needs matching keys. Connect new topics to what you already know. | GATE Overflow
+A good join needs matching keys. Connect new topics to what you already know. | GATE Overflow | cse
 Write-ahead logging for students: write down what you plan to study before you start. | GATE Overflow
 Critical sections need mutual exclusion. So does your study time. | GATE Overflow
 Caching works because the past predicts the future. Revise what keeps appearing in papers. | GATE Overflow
-Interrupts are fine if handled quickly. Get back to the main task. | GATE Overflow
+Interrupts are fine if handled quickly. Get back to the main task. | GATE Overflow | cse
 Every protocol has a handshake. Start each session by reviewing what you did last time. | GATE Overflow
 The OSI model has seven layers. Understanding has more. Keep peeling. | GATE Overflow
 
 # ---- Theory of computation, compilers, architecture ----
 Some problems are undecidable. Whether you can improve with practice is not one of them. | GATE Overflow
-A DFA has finite memory and still recognises infinite languages. Small daily steps can cover a huge syllabus. | GATE Overflow
+A DFA has finite memory and still recognises infinite languages. Small daily steps can cover a huge syllabus. | GATE Overflow | cse
 Non-determinism is guessing right every time. Real preparation is deterministic: do the work. | GATE Overflow
-The pumping lemma proves a language is not regular. Persistence proves your doubts wrong. | GATE Overflow
-Every compiler error points at a line. Every wrong answer points at a concept. Read the message. | GATE Overflow
-Parsing is just patience applied to grammar. | GATE Overflow
-A pipeline is fast because every stage keeps working. Keep each day of your preparation busy too. | GATE Overflow
-Hazards stall pipelines; distractions stall preparation. Forward around them. | GATE Overflow
-Cache hits are cheap, misses are costly. Revise often so recall stays a hit. | GATE Overflow
-Turing machines are simple, yet they compute everything computable. Simple habits can be just as powerful. | GATE Overflow
-Reduction is a superpower: turn the unknown problem into one you already know how to solve. | GATE Overflow
-Halting is undecidable for programs, but you can decide to keep going. | GATE Overflow
-Lexical analysis first, then syntax, then meaning. Read questions in the same order. | GATE Overflow
-Register allocation teaches priority: keep the most-used ideas closest at hand. | GATE Overflow
+The pumping lemma proves a language is not regular. Persistence proves your doubts wrong. | GATE Overflow | cse
+Every compiler error points at a line. Every wrong answer points at a concept. Read the message. | GATE Overflow | cse
+Parsing is just patience applied to grammar. | GATE Overflow | cse
+A pipeline is fast because every stage keeps working. Keep each day of your preparation busy too. | GATE Overflow | cse
+Hazards stall pipelines; distractions stall preparation. Forward around them. | GATE Overflow | cse
+Cache hits are cheap, misses are costly. Revise often so recall stays a hit. | GATE Overflow | cse
+Turing machines are simple, yet they compute everything computable. Simple habits can be just as powerful. | GATE Overflow | cse
+Reduction is a superpower: turn the unknown problem into one you already know how to solve. | GATE Overflow | cse
+Halting is undecidable for programs, but you can decide to keep going. | GATE Overflow | cse
+Lexical analysis first, then syntax, then meaning. Read questions in the same order. | GATE Overflow | cse
+Register allocation teaches priority: keep the most-used ideas closest at hand. | GATE Overflow | cse
 Floating point rounds; marks don't. Be precise. | GATE Overflow
 
 # ---- Mathematics and aptitude ----
-Discrete mathematics is not a separate subject; it is the language every other CS subject speaks. | GATE Overflow
+Discrete mathematics is not a separate subject; it is the language every other CS subject speaks. | GATE Overflow | cse
 Probability is common sense made precise. Practise until the precision feels like common sense. | GATE Overflow
-In combinatorics, count the same thing two ways. If both agree, you are right. | GATE Overflow
+In combinatorics, count the same thing two ways. If both agree, you are right. | GATE Overflow | cse
 Linear algebra rewards patterns: learn the properties and the calculations shrink. | GATE Overflow
-Graph theory questions often become easy once you draw the graph. | GATE Overflow
+Graph theory questions often become easy once you draw the graph. | GATE Overflow | cse
 For aptitude, read the question twice and the options once. | GATE Overflow
 Mathematical induction is just consistency written as a proof: true today, true tomorrow, true forever. | GATE Overflow
 Prove small cases by hand before trusting a formula. | GATE Overflow
-Every logic question is a truth table if you are patient enough. | GATE Overflow
-Set theory is the grammar of mathematics. Learn it well and every proof reads more easily. | GATE Overflow
+Every logic question is a truth table if you are patient enough. | GATE Overflow | cse
+Set theory is the grammar of mathematics. Learn it well and every proof reads more easily. | GATE Overflow | cse
 Calculus questions in GATE test understanding of limits and change, not long computations. | GATE Overflow
 Expected value is linear even when events are dependent. Remember that and many problems collapse. | GATE Overflow
-Generating functions turn counting into algebra. Learn them once; reuse them often. | GATE Overflow
+Generating functions turn counting into algebra. Learn them once; reuse them often. | GATE Overflow | cse
 Mental math is a muscle. Use the calculator less in practice, and you'll trust yourself more in the exam. | GATE Overflow
 The pigeonhole principle: with enough effort spread over enough days, results have to land somewhere. | GATE Overflow
 
@@ -483,26 +485,26 @@ Today, just one more question. | GATE Overflow
 Trust the process; verify with mocks. | GATE Overflow
 
 # ---- Subject-specific encouragement ----
-Data structures reward drawing. Sketch every pointer change and the confusion disappears. | GATE Overflow
-For algorithms, always ask: what is the input size, and what does that allow? | GATE Overflow
-Operating systems questions are stories about processes. Trace them step by step. | GATE Overflow
-For computer networks, master the numbers once: header sizes, delays, window sizes. Then they're free marks. | GATE Overflow
-Databases are logic with tables. Normal forms and SQL become simple once keys are clear. | GATE Overflow
-Theory of computation feels abstract until you build the machine on paper. Then it feels like a game. | GATE Overflow
-Compiler design questions are mechanical once you practise the tables. Practise the tables. | GATE Overflow
-Computer organisation is about counting carefully: cycles, bits, addresses. Count slowly and correctly. | GATE Overflow
-Digital logic rewards neat K-maps and patient truth tables. | GATE Overflow
-Programming in C questions test what the code really does, not what it looks like it does. Trace it. | GATE Overflow
-Discrete maths proofs become easier the moment you write down what you know and what you need. | GATE Overflow
+Data structures reward drawing. Sketch every pointer change and the confusion disappears. | GATE Overflow | cse
+For algorithms, always ask: what is the input size, and what does that allow? | GATE Overflow | cse
+Operating systems questions are stories about processes. Trace them step by step. | GATE Overflow | cse
+For computer networks, master the numbers once: header sizes, delays, window sizes. Then they're free marks. | GATE Overflow | cse
+Databases are logic with tables. Normal forms and SQL become simple once keys are clear. | GATE Overflow | cse
+Theory of computation feels abstract until you build the machine on paper. Then it feels like a game. | GATE Overflow | cse
+Compiler design questions are mechanical once you practise the tables. Practise the tables. | GATE Overflow | cse
+Computer organisation is about counting carefully: cycles, bits, addresses. Count slowly and correctly. | GATE Overflow | cse
+Digital logic rewards neat K-maps and patient truth tables. | GATE Overflow | cse,ece,ee
+Programming in C questions test what the code really does, not what it looks like it does. Trace it. | GATE Overflow | cse
+Discrete maths proofs become easier the moment you write down what you know and what you need. | GATE Overflow | cse
 Engineering mathematics is high scoring when practised regularly. Don't leave it for the end. | GATE Overflow
-Pointers are just addresses. Draw the memory and they stop being scary. | GATE Overflow
-Recursion is easier to trust than to trace. Learn to trust it with a correct base case. | GATE Overflow
-For scheduling questions, a neat Gantt chart is worth more than any formula. | GATE Overflow
-For SQL questions, run the query on a tiny table in your head before choosing an answer. | GATE Overflow
-For cache questions, write the address breakdown first: tag, index, offset. | GATE Overflow
-For regular expressions, test them on the shortest strings first. | GATE Overflow
-For hashing, simulate the insertions. Collisions reveal themselves on paper. | GATE Overflow
-For graph algorithms, run them by hand on a five-vertex graph until the steps feel natural. | GATE Overflow
+Pointers are just addresses. Draw the memory and they stop being scary. | GATE Overflow | cse
+Recursion is easier to trust than to trace. Learn to trust it with a correct base case. | GATE Overflow | cse
+For scheduling questions, a neat Gantt chart is worth more than any formula. | GATE Overflow | cse
+For SQL questions, run the query on a tiny table in your head before choosing an answer. | GATE Overflow | cse
+For cache questions, write the address breakdown first: tag, index, offset. | GATE Overflow | cse
+For regular expressions, test them on the shortest strings first. | GATE Overflow | cse
+For hashing, simulate the insertions. Collisions reveal themselves on paper. | GATE Overflow | cse
+For graph algorithms, run them by hand on a five-vertex graph until the steps feel natural. | GATE Overflow | cse
 
 # ---- More on effort and growth ----
 Talent sets the starting line. Effort decides where you finish. | GATE Overflow
@@ -585,7 +587,7 @@ Hard topics need multiple passes. The second pass is where things start to click
 Use mistakes as a map. They show the shortest path to a better score. | GATE Overflow
 The questions you can't solve today are tomorrow's syllabus. | GATE Overflow
 Mastery is when you stop fearing a topic and start looking forward to its questions. | GATE Overflow
-Your preparation is a long program. Debug it regularly. | GATE Overflow
+Your preparation is a long program. Debug it regularly. | GATE Overflow | cse
 Learning to learn is the first skill GATE quietly tests. | GATE Overflow
 Stay curious, stay consistent, stay kind to yourself. | GATE Overflow
 Focus on understanding today; scores will catch up tomorrow. | GATE Overflow
@@ -657,3 +659,163 @@ Effort is the only variable fully under your control. Maximise it wisely. | GATE
 Sharpen the basics until hard questions feel like combinations of easy ones. | GATE Overflow
 Celebrate milestones: first full mock, first full revision, first topic mastered. | GATE Overflow
 Keep moving forward. Even small steps cover long distances. | GATE Overflow
+
+# ---- Electrical Engineering ----
+Electric circuits reward neat diagrams: mark every node voltage and loop current before writing a single equation. | GATE Overflow | ee
+In power systems, the per-unit system is your friend. Convert first, and the transformer ratios disappear. | GATE Overflow | ee
+Draw the phasor diagram for every AC machine question. Half the answer is visible in the angles. | GATE Overflow | ee
+For DC machines, write E = V ± IaRa first. Most questions are just that equation in disguise. | GATE Overflow | ee
+Induction motor questions become easy once the slip and the equivalent circuit are clear in your head. | GATE Overflow | ee
+In control systems, sketch the root locus roughly before computing. Intuition catches wrong answers fast. | GATE Overflow | ee
+Bode plots are mostly straight lines. Draw them with a ruler and the gain margin reads itself. | GATE Overflow | ee
+For power electronics, plot the output waveform first. The average and RMS values follow from the shape. | GATE Overflow | ee
+Electromagnetic fields feel abstract until you pick the right symmetry. Choose the Gaussian surface wisely. | GATE Overflow | ee
+Fault analysis is bookkeeping: positive, negative and zero sequence networks, connected the right way. | GATE Overflow | ee
+Measurements questions test units and errors. Write the units at every step and the traps vanish. | GATE Overflow | ee
+Signals and systems for EE: know the standard transform pairs cold, and derivations become optional. | GATE Overflow | ee
+Analog electronics in EE is mostly op-amps. Virtual short, virtual ground, then simple algebra. | GATE Overflow | ee
+Load flow, stability and protection: revise power systems in the order energy actually flows. | GATE Overflow | ee
+Transformers obey simple rules: equal ampere-turns and equal volts per turn. Start every question there. | GATE Overflow | ee
+Synchronous machines become friendly once you can draw the V-curves from memory. | GATE Overflow | ee
+For economic dispatch, remember the idea before the formula: equal incremental cost for every unit. | GATE Overflow | ee
+Network theorems save time only when you pick the right one. Practise choosing, not just applying. | GATE Overflow | ee
+Three-phase questions: decide star or delta first, then line or phase quantities. Most mistakes happen here. | GATE Overflow | ee
+State-space problems are matrix problems. Keep your linear algebra sharp for control systems. | GATE Overflow | ee
+Every electrical engineer should be able to sketch the torque-speed curve of an induction motor in ten seconds. | GATE Overflow | ee
+In electrical machines, losses explain efficiency. Know which losses depend on load and which don't. | GATE Overflow | ee
+A rectifier question is half solved once you know which diodes conduct in each interval. | GATE Overflow | ee
+For transmission lines, the ABCD parameters tie everything together. Learn them for each line model. | GATE Overflow | ee
+Practise the numerical-answer questions in machines and power systems. Those marks are pure precision. | GATE Overflow | ee
+Kirchhoff's laws never fail. When a circuit confuses you, go back to them. | GATE Overflow | ee
+Stability margins tell you how far a system is from trouble. Leave yourself a margin in revision too. | GATE Overflow | ee
+Electrical engineering is energy in motion. Keep your preparation moving every day. | GATE Overflow | ee
+Revise formulas for machines on a single sheet. One glance before every mock keeps them fresh. | GATE Overflow | ee
+The best EE toppers are not formula collectors; they understand why the formula has that shape. | GATE Overflow | ee
+
+# ---- Electronics and Communication Engineering ----
+Network analysis is the foundation of ECE. Master it early and every other subject gets easier. | GATE Overflow | ece
+For electronic devices, draw the energy band diagram. It explains every junction question. | GATE Overflow | ece
+Small-signal models turn transistor circuits into simple linear circuits. Practise drawing them quickly. | GATE Overflow | ece
+In analog circuits, find the DC operating point first. The AC answer depends on it. | GATE Overflow | ece
+Op-amp circuits: assume ideal, apply virtual short, then check whether the assumption holds. | GATE Overflow | ece
+Signals and systems is the language of communication. Know convolution and Fourier pairs by heart. | GATE Overflow | ece
+Sampling questions: write down the Nyquist rate first, then think about aliasing. | GATE Overflow | ece
+In communications, the bandwidth and the SNR decide everything. Keep Shannon's formula close. | GATE Overflow | ece
+For modulation questions, sketch the spectrum. AM, FM and PM differ clearly in the frequency domain. | GATE Overflow | ece
+Probability and random processes are scoring in ECE. Practise PSD and autocorrelation until they feel routine. | GATE Overflow | ece
+Digital modulation: draw the constellation. Error probability questions become geometry. | GATE Overflow | ece
+Electromagnetics rewards boundary conditions. Write them down before solving any interface problem. | GATE Overflow | ece
+Transmission lines are about reflections. The Smith chart is just a picture of that idea. | GATE Overflow | ece
+For waveguides and antennas, remember the cut-off frequency and the radiation pattern shapes. | GATE Overflow | ece
+Control systems in ECE: Routh table, root locus, Nyquist. Practise each until it is mechanical. | GATE Overflow | ece
+Digital circuits: draw the timing diagram for every sequential circuit question. Counters become obvious. | GATE Overflow | ece
+For combinational circuits, a correct truth table is worth more than a clever trick. | GATE Overflow | ece
+Microprocessor questions test careful tracing. Follow each instruction and the register values. | GATE Overflow | ece
+MOSFET questions: decide the region of operation first. The right equation follows. | GATE Overflow | ece
+Frequency response questions are about poles and zeros. Place them and the response is easy to sketch. | GATE Overflow | ece
+Feedback amplifiers: identify the topology first, then the gain and impedances follow a pattern. | GATE Overflow | ece
+Laplace and Z transforms share the same ideas. Learn the mapping once and use it twice. | GATE Overflow | ece
+In information theory, entropy is just average surprise. Compute it carefully with base-2 logs. | GATE Overflow | ece
+ECE is a wide syllabus, but the core ideas repeat: systems, signals and circuits. Connect them. | GATE Overflow | ece
+Practise the numerical questions in networks and signals. They are the most reliable marks in ECE. | GATE Overflow | ece
+Oscillator questions come down to the Barkhausen criterion. Loop gain one, phase shift zero. | GATE Overflow | ece
+Noise figure questions are bookkeeping. Write the Friis formula and fill the stages in order. | GATE Overflow | ece
+Clear diagrams make clear answers, especially in circuits and communication blocks. | GATE Overflow | ece
+An ECE engineer turns signals into information. Turn your study hours into marks the same way: with a plan. | GATE Overflow | ece
+Before every mock, revise the standard transform pairs and device equations. Five minutes, many marks. | GATE Overflow | ece
+
+# ---- Mechanical Engineering ----
+Thermodynamics questions start with the system boundary. Define it clearly and the energy balance writes itself. | GATE Overflow | me
+Draw the T-s and P-v diagrams for every cycle question. The areas tell the story. | GATE Overflow | me
+In fluid mechanics, choose the control volume well and the momentum equation becomes simple. | GATE Overflow | me
+Bernoulli's equation has assumptions. Check them before you apply it. | GATE Overflow | me
+Heat transfer is resistances in series and parallel. Treat it like an electric circuit. | GATE Overflow | me
+For strength of materials, draw the shear force and bending moment diagrams before anything else. | GATE Overflow | me
+Mohr's circle turns stress transformation into geometry. Practise drawing it quickly and accurately. | GATE Overflow | me
+Theory of machines rewards neat velocity and acceleration diagrams. Precision beats speed here. | GATE Overflow | me
+Vibrations questions: find the natural frequency first. Damping and forcing build on it. | GATE Overflow | me
+Machine design is about factors of safety and failure theories. Know which theory suits which material. | GATE Overflow | me
+Manufacturing questions are full of standard formulas. A single revision sheet saves hours. | GATE Overflow | me
+Metal cutting: Merchant's circle diagram explains the forces. Draw it before you calculate. | GATE Overflow | me
+For casting and welding, understand the process sequence. The numerical questions follow from it. | GATE Overflow | me
+Industrial engineering is scoring. Practise inventory, queuing and linear programming problems regularly. | GATE Overflow | me
+Engineering mechanics is the foundation: free-body diagrams first, equations second. | GATE Overflow | me
+In refrigeration and air conditioning, the psychrometric chart is your map. Learn to read it well. | GATE Overflow | me
+IC engine questions test cycle efficiencies and air-fuel ratios. Write the definitions before the numbers. | GATE Overflow | me
+Units are the silent killer in mechanical numericals. Convert everything to SI before you start. | GATE Overflow | me
+Turbomachinery: draw the velocity triangles. Work done and efficiency come straight from them. | GATE Overflow | me
+For fatigue questions, sketch the Goodman or Soderberg line. The answer is a point on that graph. | GATE Overflow | me
+Gear trains are counting problems. Track the direction and speed of each gear carefully. | GATE Overflow | me
+Conduction, convection, radiation: identify the dominant mode before choosing a formula. | GATE Overflow | me
+Metrology and tolerances are easy marks if you revise the definitions twice. | GATE Overflow | me
+Boundary layer questions become clear once you remember what changes with Reynolds number. | GATE Overflow | me
+A mechanical engineer's best tool is a neat sketch. Use it in every question. | GATE Overflow | me
+Practise previous years' thermodynamics and SOM questions until the patterns feel familiar. | GATE Overflow | me
+Engines convert heat into work. Convert your study hours into understanding the same way: steadily. | GATE Overflow | me
+Every machine has a weakest part. Find the weakest topic in your preparation and strengthen it first. | GATE Overflow | me
+Friction slows machines, and procrastination slows preparation. Reduce both. | GATE Overflow | me
+Momentum matters in mechanics and in preparation. Don't let a missed day become a missed week. | GATE Overflow | me
+
+# ---- Civil Engineering ----
+Structural analysis begins with a free-body diagram. Get the supports and reactions right first. | GATE Overflow | civil
+Check static and kinematic indeterminacy before choosing a method. It tells you how much work is ahead. | GATE Overflow | civil
+Influence lines answer the question: where should the load be placed? Draw them carefully. | GATE Overflow | civil
+In RCC design, the limit state method is about balance between steel and concrete. Know the IS code limits. | GATE Overflow | civil
+Steel structures questions test connections and buckling. Revise the slenderness formulas well. | GATE Overflow | civil
+Soil mechanics starts with phase relationships. Master e, n, w, S and G, and the rest follows. | GATE Overflow | civil
+Effective stress is the most important idea in geotechnical engineering. Apply it in every question. | GATE Overflow | civil
+For consolidation questions, sketch the time-settlement curve. It clarifies what is being asked. | GATE Overflow | civil
+Bearing capacity questions: identify the soil type and the failure mode before choosing an equation. | GATE Overflow | civil
+In fluid mechanics for civil, energy and momentum equations solve most channel and pipe problems. | GATE Overflow | civil
+Open channel flow: specific energy and critical depth are the heart of the topic. Know them well. | GATE Overflow | civil
+Hydrology questions are about rainfall turning into runoff. Draw the hydrograph to see the answer. | GATE Overflow | civil
+Irrigation engineering is high scoring. Revise duty, delta and base period until they are automatic. | GATE Overflow | civil
+Environmental engineering: BOD, water treatment units and standards. Make one sheet and revise it often. | GATE Overflow | civil
+Transportation engineering questions use standard IRC values. Keep them on your revision sheet. | GATE Overflow | civil
+For highway geometry, draw the curve. Sight distance and superelevation questions become clearer. | GATE Overflow | civil
+Surveying rewards careful arithmetic. Check every bearing and every closing error. | GATE Overflow | civil
+Traffic engineering numericals are straightforward when the definitions of flow, density and speed are clear. | GATE Overflow | civil
+Strength of materials is the base of structural design. Revise bending and shear stresses thoroughly. | GATE Overflow | civil
+Moment distribution is a careful routine. Practise until you can do it without mistakes. | GATE Overflow | civil
+Unit weights and densities appear everywhere in civil. Be careful with kN and kg. | GATE Overflow | civil
+Prestressed concrete questions focus on losses and stress at transfer. Revise them as a checklist. | GATE Overflow | civil
+Groundwater questions use Darcy's law. Check whether the aquifer is confined or unconfined first. | GATE Overflow | civil
+Construction management: CPM and PERT networks are easy marks when drawn neatly. | GATE Overflow | civil
+A civil engineer builds things that last. Build your preparation the same way: strong foundations first. | GATE Overflow | civil
+Every structure needs a factor of safety. Leave a few revision days as your buffer before the exam. | GATE Overflow | civil
+Read the IS code clauses that appear in previous years' questions. They tend to repeat. | GATE Overflow | civil
+Geotech and structures carry many marks. Give them steady daily time. | GATE Overflow | civil
+Bridges are built one span at a time. Cover the civil syllabus one subject at a time. | GATE Overflow | civil
+Practise the numerical-answer questions in soil, fluids and structures. Precision earns those marks. | GATE Overflow | civil
+
+# ---- Aptitude ----
+Percentages, ratios and averages are the backbone of quantitative aptitude. Master them first. | Aptitude Overflow | aptitude
+In data interpretation, read the table headings and units twice before calculating anything. | Aptitude Overflow | aptitude
+Approximate first in DI questions. The options are often far enough apart to avoid exact calculation. | Aptitude Overflow | aptitude
+For logical reasoning sets, draw a grid. Most arrangements become obvious once the clues are placed. | Aptitude Overflow | aptitude
+Reading comprehension rewards active reading. Ask what the author is arguing in each paragraph. | Aptitude Overflow | aptitude
+In para jumbles, find the opening sentence and the pairs that must stay together. | Aptitude Overflow | aptitude
+Time, speed and distance problems are ratio problems. Set up the ratio and the answer follows. | Aptitude Overflow | aptitude
+Learn squares, cubes and fractions as percentages by heart. Speed in aptitude comes from these. | Aptitude Overflow | aptitude
+In verbal ability, read widely every day. Vocabulary and comprehension grow slowly but surely. | Aptitude Overflow | aptitude
+For number system questions, divisibility rules and remainders save a lot of time. | Aptitude Overflow | aptitude
+Work and time problems become easy when you think in terms of work per day. | Aptitude Overflow | aptitude
+Probability in aptitude is mostly careful counting. List the cases when in doubt. | Aptitude Overflow | aptitude
+In CAT, question selection is a skill. Leave the hard ones and come back if time permits. | Aptitude Overflow | aptitude
+Sectional time limits demand practice. Take timed sectional tests every week. | Aptitude Overflow | aptitude
+Analyse every mock: which questions you should have attempted and which you should have left. | Aptitude Overflow | aptitude
+For geometry, draw the figure to scale. Many answers can be checked visually. | Aptitude Overflow | aptitude
+Algebra questions often yield to substituting the options. Use it when equations get messy. | Aptitude Overflow | aptitude
+In odd-one-out and sentence completion, look for the logic of the passage, not just the grammar. | Aptitude Overflow | aptitude
+Caselets in DI and LR need patience. Spend the first minute understanding, not calculating. | Aptitude Overflow | aptitude
+Mental math is the aptitude topper's secret weapon. Practise it a little every day. | Aptitude Overflow | aptitude
+Accuracy matters more than attempts when there is negative marking. | Aptitude Overflow | aptitude
+Set theory questions: draw the Venn diagram first. It prevents double counting. | Aptitude Overflow | aptitude
+Permutations and combinations: decide whether order matters before you count. | Aptitude Overflow | aptitude
+For syllogisms, draw the diagrams. Words mislead; diagrams don't. | Aptitude Overflow | aptitude
+Revisit wrong answers from previous CAT papers. They teach the examiner's style. | Aptitude Overflow | aptitude
+Speed comes from familiarity. Solve the same type of question until it feels routine. | Aptitude Overflow | aptitude
+Read editorials daily. They train you for the reading comprehension passages. | Aptitude Overflow | aptitude
+Interest problems: simple interest is linear, compound interest is exponential. Picture the difference. | Aptitude Overflow | aptitude
+A calm mind solves aptitude questions faster than a hurried one. Breathe before each section. | Aptitude Overflow | aptitude
+Aptitude is a skill, not a talent. Daily practice is all it takes. | Aptitude Overflow | aptitude

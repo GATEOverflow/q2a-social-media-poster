@@ -74,6 +74,7 @@ class SmpAdmin
                 . '`quote` TEXT NOT NULL, '
                 . '`author` VARCHAR(120) NOT NULL, '
                 . '`last_posted` DATE DEFAULT NULL, '
+                . '`audience` VARCHAR(60) NOT NULL DEFAULT \'\', '
                 . 'PRIMARY KEY (`id`), UNIQUE KEY `qhash` (`qhash`), KEY `last_posted` (`last_posted`)'
                 . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         }
@@ -582,9 +583,9 @@ class SmpAdmin
             $hourOptions .= '<option value="' . $h . '"' . $sel . '>' . sprintf('%02d:00', $h) . '</option>';
         }
         $fields['qotd_hour'] = [
-            'label' => 'Post at hour (server time):',
+            'label' => 'Post at hour (' . htmlspecialchars(SmpConstants::postingTimezone(), ENT_QUOTES, 'UTF-8') . '):',
             'type' => 'static',
-            'label' => 'Post at hour (server time): <select name="smp_qotd_hour">' . $hourOptions . '</select>',
+            'label' => 'Post at hour (' . htmlspecialchars(SmpConstants::postingTimezone(), ENT_QUOTES, 'UTF-8') . '): <select name="smp_qotd_hour">' . $hourOptions . '</select>',
             'note' => 'With cron: schedule one entry per hour. Without cron: triggers on first page load after this hour.',
         ];
 
@@ -752,8 +753,19 @@ class SmpAdmin
         }
         $fields['quote_hour'] = [
             'type' => 'static',
-            'label' => 'Post at hour (server time): <select name="smp_quote_hour">' . $quoteHourOptions . '</select>',
+            'label' => 'Post at hour (' . htmlspecialchars(SmpConstants::postingTimezone(), ENT_QUOTES, 'UTF-8') . '): <select name="smp_quote_hour">' . $quoteHourOptions . '</select>',
             'note' => 'With cron: schedule one entry per hour. Without cron: triggers on first page load after this hour.',
+        ];
+
+        $audienceOptions = '';
+        foreach (SmpConstants::QUOTE_AUDIENCES as $value => $label) {
+            $sel = $value === (string)qa_opt(SmpConstants::OPT_QUOTE_AUDIENCE) ? ' selected' : '';
+            $audienceOptions .= '<option value="' . htmlspecialchars($value, ENT_QUOTES, 'UTF-8') . '"' . $sel . '>' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</option>';
+        }
+        $fields['quote_audience'] = [
+            'type' => 'static',
+            'label' => 'Library quotes for: <select name="smp_quote_audience">' . $audienceOptions . '</select>',
+            'note' => 'Untagged quotes in quotes-library.txt go to every site; quotes tagged for a branch (e.g. "text | author | cse") only to sites set to that branch.',
         ];
 
         $fields['quote_prompt'] = [
@@ -2483,6 +2495,8 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
         $quoteHour = (int)qa_post_text('smp_quote_hour');
         qa_opt(SmpConstants::OPT_QUOTE_HOUR, max(0, min(23, $quoteHour)));
         qa_opt(SmpConstants::OPT_QUOTE_PROMPT, qa_post_text('smp_quote_prompt'));
+        $audience = (string)qa_post_text('smp_quote_audience');
+        qa_opt(SmpConstants::OPT_QUOTE_AUDIENCE, array_key_exists($audience, SmpConstants::QUOTE_AUDIENCES) ? $audience : '');
 
         $cronKey = trim(qa_post_text('smp_cron_key') ?? '');
         qa_opt(SmpConstants::OPT_CRON_KEY, $cronKey);

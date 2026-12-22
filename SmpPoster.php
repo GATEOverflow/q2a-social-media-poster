@@ -1604,16 +1604,23 @@ class SmpPoster
             return $syncedCount = 0;
         }
         $mtime = (string)filemtime($file);
-        if (qa_opt('smp_quote_library_mtime') !== $mtime) {
+        $hasAudience = (bool)qa_db_read_one_value(qa_db_query_sub("SHOW COLUMNS FROM ^smp_quote_library LIKE 'audience'"), true);
+        if (!$hasAudience) {
+            qa_db_query_sub("ALTER TABLE ^smp_quote_library ADD `audience` VARCHAR(60) NOT NULL DEFAULT ''");
+        }
+        if (qa_opt('smp_quote_library_mtime') !== $mtime || !$hasAudience) {
             foreach (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
                 $line = trim($line);
-                if ($line === '' || $line[0] === '#' || substr_count($line, '|') !== 1) {
+                $parts = array_map('trim', explode('|', $line));
+                if ($line === '' || $line[0] === '#' || count($parts) < 2 || count($parts) > 3) {
                     continue;
                 }
-                [$text, $author] = array_map('trim', explode('|', $line));
+                [$text, $author] = $parts;
+                $audience = isset($parts[2]) ? implode(',', array_filter(array_map('trim', explode(',', strtolower($parts[2]))))) : '';
                 qa_db_query_sub(
-                    'INSERT IGNORE INTO ^smp_quote_library (`qhash`, `quote`, `author`) VALUES ($, $, $)',
-                    self::quoteHash($text), $text, $author
+                    'INSERT INTO ^smp_quote_library (`qhash`, `quote`, `author`, `audience`) VALUES ($, $, $, $) '
+                    . 'ON DUPLICATE KEY UPDATE `audience` = VALUES(`audience`)',
+                    self::quoteHash($text), $text, $author, $audience
                 );
             }
             qa_opt('smp_quote_library_mtime', $mtime);
@@ -1658,12 +1665,14 @@ class SmpPoster
             return null;
         }
         try {
+        $audience = (string)qa_opt(SmpConstants::OPT_QUOTE_AUDIENCE);
         $row = qa_db_read_one_assoc(qa_db_query_sub(
             'SELECT `id`, `quote`, `author` FROM ^smp_quote_library
-                         WHERE (`last_posted` IS NULL OR `last_posted` < DATE_SUB($, INTERVAL # DAY))
+                         WHERE (`audience` = \'\' OR ($ <> \'\' AND FIND_IN_SET($, `audience`)))
+                             AND (`last_posted` IS NULL OR `last_posted` < DATE_SUB($, INTERVAL # DAY))
                              AND NOT EXISTS (SELECT 1 FROM ^smp_quote_history h WHERE h.qhash = ^smp_quote_library.qhash AND h.last_posted >= DATE_SUB($, INTERVAL # DAY))
              ORDER BY `last_posted` IS NOT NULL, `last_posted`, RAND() LIMIT 1',
-                        $date, self::QUOTE_GAP_DAYS, $date, self::QUOTE_GAP_DAYS
+                        $audience, $audience, $date, self::QUOTE_GAP_DAYS, $date, self::QUOTE_GAP_DAYS
         ), true);
         if (!$row) {
             return null;
