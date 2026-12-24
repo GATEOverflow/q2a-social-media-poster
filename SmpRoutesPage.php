@@ -42,6 +42,7 @@ class SmpRoutesPage
             SmpConstants::CONTENT_HISTORY => qa_opt(SmpConstants::OPT_HISTORY_ENABLED)
                 ? 'Daily via history cron (approved entries only)' : 'Disabled',
             SmpConstants::CONTENT_GO_MOTIVATION => 'Via scheduled cron',
+            SmpConstants::CONTENT_FESTIVAL => 'On festival days (cron)',
         ];
 
         $chatNames = [];

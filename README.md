@@ -160,6 +160,15 @@ The script runs every hour but only posts when the configured hour is reached an
 
 **Without cron**, the plugin falls back to page-load triggering — posts happen on the first visitor page load after the configured hour.
 
+## Festival Greetings
+
+On festival days the daily cron posts a greeting image to the accounts routed to **Festival Greetings** and shows a banner on the home page for that day.
+
+- Dates are in `festivals.txt` (`MM-DD | key` repeats yearly, `YYYY-MM-DD | key` is for one year; lunar dates follow the DoPT holiday list). Moon-dependent dates can be corrected from the main site's admin page ("Festival date corrections"), which applies to all network sites. Add the next year's lunar dates to `festivals.txt` once DoPT publishes them.
+- Festival names, greetings and artwork prompts are defined in `SmpFestival.php`.
+- Artwork is generated once per festival and year with Gemini (`gemini-2.5-flash-image`, falling back to OpenAI `gpt-image-1`) into `qa-uploads/smp-festival-art/` of the main site and shared by all network sites; each site renders its own branded post image and banner.
+- Posting runs only from `cron.php` at the configured hour (default 01:00 in the posting time zone). Use "Preview next festival image" in the admin page to check the images without posting.
+
 ## Custom Tables
 
 The plugin auto-detects custom Q2A tables:

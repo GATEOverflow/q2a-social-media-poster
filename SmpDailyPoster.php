@@ -84,6 +84,9 @@ class SmpDailyPoster
                 qa_opt(SmpConstants::OPT_QUOTE_LAST_RUN, date('Y-m-d H:i:s'));
             }
         }
+        // Festival greetings (cron only)
+        require_once $this->directory . 'SmpFestival.php';
+        (new SmpFestival($this->directory))->runIfDue();
     }
 
     /**

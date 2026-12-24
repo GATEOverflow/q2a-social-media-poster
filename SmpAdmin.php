@@ -190,6 +190,26 @@ class SmpAdmin
             $saved = true;
         }
 
+        if (qa_clicked('smp_festival_preview')) {
+            require_once $this->directory . 'SmpFestival.php';
+            $next = SmpFestival::upcoming(SmpFestival::today(), 1);
+            if (!$next) {
+                $message = 'No upcoming festival is configured.';
+            } else {
+                $festival = SmpFestival::festivalOn($next[0]['date']);
+                SmpFestival::clearImages($festival, (bool)qa_post_text('smp_festival_new_art'));
+                $images = (new SmpFestival($this->directory))->images($festival);
+                $message = $images ? 'Preview for ' . $festival['name'] . ' (' . $festival['date'] . ') generated. Nothing was posted.'
+                    : 'Could not generate the festival image (artwork or rendering failed).';
+                if ($images) {
+                    $previewHtml = '<h3>Festival preview: ' . qa_html($festival['name']) . '</h3>'
+                        . '<p><img src="' . qa_html($images['post']) . '" style="max-width:540px;width:100%;border:1px solid #ccc"></p>'
+                        . '<p>Home page banner:<br><img src="' . qa_html($images['banner']) . '" style="max-width:900px;width:100%;border:1px solid #ccc"></p>'
+                        . '<p>Message:</p><pre style="white-space:pre-wrap">' . qa_html((new SmpFestival($this->directory))->message($festival)) . '</pre>';
+                }
+            }
+        }
+
         // Quote bank actions
         if (qa_clicked('smp_generate_quote_bank')) {
             require_once $this->directory . 'SmpPoster.php';
@@ -781,6 +801,47 @@ class SmpAdmin
             'type' => 'static',
             'label' => '<em style="color:#888;">Last run: ' . htmlspecialchars($lastQuoteRun, ENT_QUOTES, 'UTF-8') . '</em>',
         ];
+
+        // -- Festival greetings --
+        require_once $this->directory . 'SmpFestival.php';
+        $tzLabel = htmlspecialchars(SmpConstants::postingTimezone(), ENT_QUOTES, 'UTF-8');
+        $fields['festival_enabled'] = [
+            'label' => 'Enable festival greetings:',
+            'type' => 'checkbox',
+            'value' => (int)qa_opt(SmpFestival::OPT_ENABLED),
+            'tags' => 'NAME="smp_festival_enabled"',
+            'note' => 'Posts a greeting image to the "Festival Greetings" accounts on festival days and shows it on the home page that day.',
+        ];
+        $festivalHour = qa_opt(SmpFestival::OPT_HOUR);
+        $festivalHour = ($festivalHour === '' || $festivalHour === null) ? SmpFestival::DEFAULT_HOUR : (int)$festivalHour;
+        $festivalHourOptions = '';
+        for ($h = 0; $h < 24; $h++) {
+            $festivalHourOptions .= '<option value="' . $h . '"' . ($h === $festivalHour ? ' selected' : '') . '>' . sprintf('%02d:00', $h) . '</option>';
+        }
+        $upcoming = '';
+        foreach (SmpFestival::upcoming(SmpFestival::today()) as $row) {
+            $upcoming .= '<li>' . htmlspecialchars($row['date'] . ' — ' . $row['name'], ENT_QUOTES, 'UTF-8') . '</li>';
+        }
+        $isMainSite = !defined('QA_MYSQL_USERS_PREFIX') || QA_MYSQL_USERS_PREFIX === QA_MYSQL_TABLE_PREFIX;
+        $fields['festival_hour'] = [
+            'type' => 'static',
+            'label' => 'Post festival greetings at hour (' . $tzLabel . '): <select name="smp_festival_hour">' . $festivalHourOptions . '</select>'
+                . '<div style="margin-top:8px">Upcoming festivals:<ul style="margin:4px 0">' . ($upcoming ?: '<li>None configured</li>') . '</ul></div>'
+                . '<button type="submit" name="smp_festival_preview" value="1" style="padding:4px 12px">Preview next festival image</button> '
+                . '<label><input type="checkbox" name="smp_festival_new_art" value="1"> generate new artwork</label>',
+            'note' => 'Dates come from festivals.txt' . ($isMainSite ? '; correct moon-dependent dates below.' : ' and the main site\'s date corrections.'),
+        ];
+        if ($isMainSite) {
+            $fields['festival_dates'] = [
+                'label' => 'Festival date corrections (all sites):',
+                'type' => 'textarea',
+                'rows' => 3,
+                'value' => qa_html((string)qa_opt(SmpFestival::OPT_DATE_OVERRIDES)),
+                'tags' => 'NAME="smp_festival_dates"',
+                'note' => 'One per line as YYYY-MM-DD | festival key, e.g. "2027-03-11 | eid-al-fitr". Keys: '
+                    . htmlspecialchars(implode(', ', array_keys(SmpFestival::festivals())), ENT_QUOTES, 'UTF-8') . '.',
+            ];
+        }
 
         $fields['btn_save_daily_settings'] = [
             'type' => 'static',
@@ -2492,6 +2553,13 @@ configs.forEach(function(c2,j){if(c2.tpl===c.tpl)debounceRefresh(j);});
         qa_opt(SmpConstants::OPT_QOTD_EXCLUDE_TAGS, qa_post_text('smp_qotd_exclude_tags'));
 
         qa_opt(SmpConstants::OPT_QUOTE_ENABLED, (int)qa_post_text('smp_quote_enabled'));
+        require_once $this->directory . 'SmpFestival.php';
+        qa_opt(SmpFestival::OPT_ENABLED, (int)qa_post_text('smp_festival_enabled'));
+        qa_opt(SmpFestival::OPT_HOUR, max(0, min(23, (int)qa_post_text('smp_festival_hour'))));
+        if (!defined('QA_MYSQL_USERS_PREFIX') || QA_MYSQL_USERS_PREFIX === QA_MYSQL_TABLE_PREFIX) {
+            qa_opt(SmpFestival::OPT_DATE_OVERRIDES, trim((string)qa_post_text('smp_festival_dates')));
+        }
+
         $quoteHour = (int)qa_post_text('smp_quote_hour');
         qa_opt(SmpConstants::OPT_QUOTE_HOUR, max(0, min(23, $quoteHour)));
         qa_opt(SmpConstants::OPT_QUOTE_PROMPT, qa_post_text('smp_quote_prompt'));

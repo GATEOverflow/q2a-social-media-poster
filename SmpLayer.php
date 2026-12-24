@@ -129,6 +129,17 @@ class qa_html_theme_layer extends qa_html_theme_base
      */
     function main()
     {
+        if ($this->template === 'home' || qa_request() === '') {
+            require_once QA_HTML_THEME_LAYER_DIRECTORY . 'SmpConstants.php';
+            require_once QA_HTML_THEME_LAYER_DIRECTORY . 'SmpFestival.php';
+            $bannerUrl = SmpFestival::todaysBannerUrl();
+            if ($bannerUrl !== null) {
+                $festival = SmpFestival::festivalOn(SmpFestival::today());
+                $this->output('<div class="smp-festival-banner" style="margin:0 0 16px;text-align:center">'
+                    . '<img src="' . qa_html($bannerUrl) . '" alt="' . qa_html($festival['greeting']) . '" style="width:100%;max-width:1200px;height:auto;border-radius:10px"></div>');
+            }
+        }
+
         $contentType = $this->getContentType();
 
         if ($contentType !== null && $this->userCanManualShare()) {

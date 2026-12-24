@@ -23,6 +23,7 @@ class SmpConstants
     const CONTENT_QUOTE = 'quote';
     const CONTENT_HISTORY = 'history';
     const CONTENT_GO_MOTIVATION = 'go_motivation';
+    const CONTENT_FESTIVAL = 'festival';
 
     // Option keys
     const OPT_PREFIX = 'smp_';
@@ -173,6 +174,7 @@ class SmpConstants
             self::CONTENT_QUOTE => 'Quote of the Day',
             self::CONTENT_HISTORY => 'Daily History',
             self::CONTENT_GO_MOTIVATION => 'GO Motivation',
+            self::CONTENT_FESTIVAL => 'Festival Greetings',
         ];
     }
 

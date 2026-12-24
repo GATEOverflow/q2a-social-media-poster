@@ -1,0 +1,25 @@
+# Festival greeting dates:  date | festival key
+# MM-DD repeats every year; YYYY-MM-DD applies to that year only. Keys are defined in SmpFestival.php.
+# Lunar-calendar dates follow the DoPT list of holidays for Central Government offices
+# (gazetted and restricted holidays). Moon-dependent dates (Eid) can be corrected from the
+# social media poster admin page on the main site without editing this file.
+
+01-01 | new-year
+01-26 | republic-day
+08-15 | independence-day
+10-02 | gandhi-jayanti
+12-25 | christmas
+
+# 2027 (DoPT OM F. No. 12/2/2023-JCA dated 16 July 2026)
+2027-01-14 | pongal
+2027-03-10 | eid-al-fitr
+2027-03-23 | holi
+2027-04-07 | ugadi
+2027-04-14 | vishu
+2027-04-15 | ram-navami
+2027-08-17 | raksha-bandhan
+2027-09-04 | ganesh-chaturthi
+2027-09-12 | onam
+2027-10-07 | durga-puja
+2027-10-09 | dussehra
+2027-10-29 | diwali
