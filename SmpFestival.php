@@ -188,8 +188,13 @@ class SmpFestival
             return;
         }
         qa_opt(self::OPT_LAST_RUN, $today); // lock immediately to prevent double posting
-        $this->post($festival);
-        qa_opt(self::OPT_LAST_RUN, $today . ' ' . date('H:i:s') . ' ' . $festival['key']);
+        $results = $this->post($festival);
+        $ok = array_keys(array_filter($results, function ($r) {
+            return !empty($r['success']);
+        }));
+        $failed = array_diff(array_keys($results), $ok);
+        qa_opt(self::OPT_LAST_RUN, $today . ' ' . date('H:i:s') . ' ' . $festival['key']
+            . ' ok=' . implode(',', $ok) . ($failed ? ' failed=' . implode(',', $failed) : ''));
     }
 
     /** Render (if needed) and post the greeting for $festival; returns the posting results. */

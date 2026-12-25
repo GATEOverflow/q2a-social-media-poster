@@ -827,6 +827,7 @@ class SmpAdmin
             'type' => 'static',
             'label' => 'Post festival greetings at hour (' . $tzLabel . '): <select name="smp_festival_hour">' . $festivalHourOptions . '</select>'
                 . '<div style="margin-top:8px">Upcoming festivals:<ul style="margin:4px 0">' . ($upcoming ?: '<li>None configured</li>') . '</ul></div>'
+                . '<div style="margin:4px 0 8px;color:#888"><em>Last run: ' . htmlspecialchars((string)(qa_opt(SmpFestival::OPT_LAST_RUN) ?: 'Never'), ENT_QUOTES, 'UTF-8') . '</em></div>'
                 . '<button type="submit" name="smp_festival_preview" value="1" style="padding:4px 12px">Preview next festival image</button> '
                 . '<label><input type="checkbox" name="smp_festival_new_art" value="1"> generate new artwork</label>',
             'note' => 'Dates come from festivals.txt' . ($isMainSite ? '; correct moon-dependent dates below.' : ' and the main site\'s date corrections.'),
