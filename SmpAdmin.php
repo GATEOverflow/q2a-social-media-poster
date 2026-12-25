@@ -204,7 +204,7 @@ class SmpAdmin
                 if ($images) {
                     $previewHtml = '<h3>Festival preview: ' . qa_html($festival['name']) . '</h3>'
                         . '<p><img src="' . qa_html($images['post']) . '" style="max-width:540px;width:100%;border:1px solid #ccc"></p>'
-                        . '<p>Home page banner:<br><img src="' . qa_html($images['banner']) . '" style="max-width:900px;width:100%;border:1px solid #ccc"></p>'
+                        . ($images['banner_art'] ? '<p>Home page banner (text is added on the page):<br><img src="' . qa_html($images['banner_art']) . '" style="max-width:900px;width:100%;border:1px solid #ccc"></p>' : '')
                         . '<p>Message:</p><pre style="white-space:pre-wrap">' . qa_html((new SmpFestival($this->directory))->message($festival)) . '</pre>';
                 }
             }

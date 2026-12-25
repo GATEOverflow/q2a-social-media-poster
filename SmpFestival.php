@@ -97,7 +97,7 @@ class SmpFestival
                 'art' => 'Rows of glowing clay diyas on a colourful rangoli, hanging lanterns, sweets, gentle fireworks in a deep blue night sky, warm golden light.'],
             'christmas' => ['name' => 'Christmas', 'greeting' => 'Merry Christmas!', 'emoji' => '🎄',
                 'message' => 'Wishing you joy, peace and warmth this Christmas.',
-                'hashtags' => '#MerryChristmas',
+                'hashtags' => '#MerryChristmas', 'effect' => 'snow',
                 'art' => 'A cosy decorated Christmas tree with warm fairy lights, a glowing star on top, wrapped gifts, a star lantern and snowflakes, warm red, green and gold palette.'],
         ];
     }
@@ -218,49 +218,128 @@ class SmpFestival
             . ($site !== '' ? "\n\n— Team " . $site : '') . "\n\n" . $festival['hashtags'];
     }
 
-    /** Public URL of today's home page banner, if it has been rendered. */
-    public static function todaysBannerUrl(): ?string
+    /** Today's festival with its wide banner artwork URL ('art_url'), if the artwork exists. */
+    public static function todaysBanner(): ?array
     {
         $festival = self::festivalOn(self::today());
-        if (!$festival) {
+        if (!$festival || !is_file($file = self::artworkFile($festival, true))) {
             return null;
         }
-        $file = self::imageFile($festival, 'banner');
-        return is_file($file) ? self::imageUrl($file) : null;
+        return $festival + ['art_url' => self::artworkUrl($file)];
     }
 
-    /** ['post' => url, 'banner' => url] for this site, rendering any missing image. */
+    /**
+     * ['post' => url, 'banner_art' => url]: this site's square post image (rendered if missing) and
+     * the shared wide artwork used by the home page banner (generated if missing).
+     */
     public function images(array $festival): ?array
     {
-        $result = [];
-        foreach (['post' => [1080, 1080], 'banner' => [1200, 400]] as $kind => [$w, $h]) {
-            $file = self::imageFile($festival, $kind);
-            if (!is_file($file)) {
-                $art = $this->artwork($festival);
-                if ($art === null || !$this->render($festival, $art, $kind, $w, $h, $file)) {
-                    return null;
-                }
+        $file = self::imageFile($festival, 'post');
+        if (!is_file($file)) {
+            $art = $this->artwork($festival);
+            if ($art === null || !$this->render($festival, $art, 'post', 1080, 1080, $file)) {
+                return null;
             }
-            $result[$kind] = self::imageUrl($file);
         }
-        return $result;
+        $wide = $this->artwork($festival, true);
+        return ['post' => self::imageUrl($file), 'banner_art' => $wide !== null ? self::artworkUrl($wide) : null];
+    }
+
+    /** Home page banner: the wide artwork with responsive HTML text, plus the festival's effect. */
+    public static function bannerHtml(array $festival): string
+    {
+        $esc = function ($s) {
+            return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+        };
+        $html = '<style>'
+            . '.smp-festival-banner{position:relative;overflow:hidden;border-radius:12px;width:95%;box-sizing:border-box;margin:0 auto 18px;min-height:clamp(150px,22vw,280px);'
+            . 'background:#222 center right/cover no-repeat;display:flex;align-items:center}'
+            . '.smp-festival-banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.6) 0%,rgba(0,0,0,.25) 55%,rgba(0,0,0,0) 80%)}'
+            . '.smp-festival-banner .smp-fb-text{position:relative;padding:clamp(16px,3vw,40px);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55);max-width:min(620px,70%)}'
+            . '.smp-festival-banner .smp-fb-greeting{font-size:clamp(24px,4.4vw,52px);font-weight:700;line-height:1.1;margin:0}'
+            . '.smp-festival-banner .smp-fb-msg{font-size:clamp(13px,1.7vw,20px);line-height:1.4;margin:.5em 0 0;opacity:.95}'
+            . '.smp-festival-banner .smp-fb-toggle{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.35);color:#fff;border:0;border-radius:14px;'
+            . 'padding:3px 10px;font-size:12px;cursor:pointer}'
+            . '@media (max-width:575px){.smp-festival-banner{width:calc(100% - 1rem)}}'
+            . '@media (max-width:600px){.smp-festival-banner .smp-fb-text{max-width:85%}.smp-festival-banner::before{background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.35))}}'
+            . '</style>'
+            . '<div class="smp-festival-banner" style="background-image:url(\'' . $esc($festival['art_url']) . '\')" role="img" aria-label="' . $esc($festival['greeting']) . '">'
+            . '<div class="smp-fb-text"><p class="smp-fb-greeting">' . $esc($festival['emoji'] . ' ' . $festival['greeting']) . '</p>'
+            . '<p class="smp-fb-msg">' . $esc($festival['message']) . '</p></div>';
+        if (($festival['effect'] ?? '') === 'snow') {
+            $html .= '<button type="button" class="smp-fb-toggle" id="smp-snow-toggle" hidden>❄ Snow: on</button></div>' . self::snowScript();
+        } else {
+            $html .= '</div>';
+        }
+        return $html;
+    }
+
+    /**
+     * Light snowfall over the page: a click-through canvas with few, small flakes, paused when the
+     * tab is hidden, off for prefers-reduced-motion, and switchable by the visitor (remembered).
+     */
+    private static function snowScript(): string
+    {
+        return <<<'JS'
+<script>
+(function(){
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var key = 'smpSnowOff', btn = document.getElementById('smp-snow-toggle');
+  var off = false; try { off = localStorage.getItem(key) === '1'; } catch (e) {}
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d'), flakes = [], running = false, w, h;
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40';
+  function size() { w = canvas.width = innerWidth; h = canvas.height = innerHeight; }
+  function flake(top) {
+    return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r: 1 + Math.random() * 2.4,
+      s: 0.3 + Math.random() * 0.8, d: Math.random() * Math.PI * 2, o: 0.45 + Math.random() * 0.45 };
+  }
+  function frame() {
+    if (!running) return;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+      if (f.y > h + 5) flakes[i] = flake(true);
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(176,206,236,' + f.o + ')'; ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running) return;
+    size(); flakes = [];
+    for (var i = 0, n = innerWidth < 700 ? 22 : 45; i < n; i++) flakes.push(flake(false));
+    document.body.appendChild(canvas); running = true; requestAnimationFrame(frame);
+  }
+  function stop() { running = false; if (canvas.parentNode) canvas.parentNode.removeChild(canvas); }
+  function label() { if (btn) btn.textContent = off ? '❄ Snow: off' : '❄ Snow: on'; }
+  addEventListener('resize', function () { if (running) size(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!off) start(); });
+  if (btn) { btn.hidden = false; btn.addEventListener('click', function () {
+    off = !off; try { localStorage.setItem(key, off ? '1' : '0'); } catch (e) {}
+    off ? stop() : start(); label();
+  }); }
+  label(); if (!off) start();
+})();
+</script>
+JS;
     }
 
     /** Delete this site's rendered images (and optionally the shared artwork) for $festival. */
     public static function clearImages(array $festival, bool $artwork = false): void
     {
-        foreach (['post', 'banner'] as $kind) {
-            @unlink(self::imageFile($festival, $kind));
-        }
+        @unlink(self::imageFile($festival, 'post'));
         if ($artwork) {
             @unlink(self::artworkFile($festival));
+            @unlink(self::artworkFile($festival, true));
         }
     }
 
     private static function imageFile(array $festival, string $kind): string
     {
         return QA_BASE_DIR . 'qa-uploads/smp-images/festival_' . substr($festival['date'], 0, 4) . '_' . $festival['key']
-            . ($kind === 'banner' ? '_banner' : '') . '.png';
+            . '.png';
     }
 
     private static function imageUrl(string $file): string
@@ -268,16 +347,23 @@ class SmpFestival
         return rtrim((string)qa_opt('site_url'), '/') . '/qa-uploads/smp-images/' . basename($file) . '?v=' . filemtime($file);
     }
 
-    private static function artworkFile(array $festival): string
+    private static function artworkFile(array $festival, bool $wide = false): string
     {
         // Shared by all network sites: they use this plugin directory via a symlink.
-        return dirname(__DIR__, 2) . '/qa-uploads/smp-festival-art/' . substr($festival['date'], 0, 4) . '_' . $festival['key'] . '.png';
+        return dirname(__DIR__, 2) . '/qa-uploads/smp-festival-art/' . substr($festival['date'], 0, 4) . '_' . $festival['key']
+            . ($wide ? '_wide' : '') . '.png';
     }
 
-    /** Path of the shared AI artwork, generating it once (Gemini, then OpenAI) if missing. */
-    public function artwork(array $festival): ?string
+    /** Shared artwork lives on the main site, so it is served from the main site's URL. */
+    private static function artworkUrl(string $file): string
     {
-        $file = self::artworkFile($festival);
+        return rtrim(self::mainOption('site_url'), '/') . '/qa-uploads/smp-festival-art/' . basename($file) . '?v=' . filemtime($file);
+    }
+
+    /** Path of the shared AI artwork (square, or 21:9 for the banner), generating it once if missing. */
+    public function artwork(array $festival, bool $wide = false): ?string
+    {
+        $file = self::artworkFile($festival, $wide);
         if (is_file($file)) {
             return $file;
         }
@@ -286,8 +372,9 @@ class SmpFestival
             if (is_file($file)) {
                 return $file;
             }
-            $prompt = $festival['art'] . self::ART_RULES;
-            $png = $this->geminiImage($prompt) ?? $this->openaiImage($prompt);
+            $prompt = $festival['art'] . self::ART_RULES
+                . ($wide ? ' Wide panoramic banner composition; keep the left half calmer and darker for text.' : '');
+            $png = $this->geminiImage($prompt, $wide ? '21:9' : '1:1') ?? $this->openaiImage($prompt, $wide ? '1536x1024' : '1024x1024');
             if ($png === null) {
                 return null;
             }
@@ -303,7 +390,7 @@ class SmpFestival
         }
     }
 
-    private function geminiImage(string $prompt): ?string
+    private function geminiImage(string $prompt, string $aspectRatio): ?string
     {
         $key = self::mainOption('openai_gemini_api_key');
         if ($key === '') {
@@ -312,7 +399,7 @@ class SmpFestival
         $response = $this->postJson('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',
             ['x-goog-api-key: ' . $key], [
                 'contents' => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => ['responseModalities' => ['TEXT', 'IMAGE']],
+                'generationConfig' => ['responseModalities' => ['IMAGE'], 'imageConfig' => ['aspectRatio' => $aspectRatio]],
             ]);
         foreach ($response['candidates'][0]['content']['parts'] ?? [] as $part) {
             if (!empty($part['inlineData']['data'])) {
@@ -322,14 +409,14 @@ class SmpFestival
         return null;
     }
 
-    private function openaiImage(string $prompt): ?string
+    private function openaiImage(string $prompt, string $size): ?string
     {
         $key = self::mainOption(SmpConstants::OPT_OPENAI_KEY);
         if ($key === '') {
             return null;
         }
         $response = $this->postJson('https://api.openai.com/v1/images/generations', ['Authorization: Bearer ' . $key],
-            ['model' => 'gpt-image-1', 'prompt' => $prompt, 'size' => '1024x1024', 'n' => 1]);
+            ['model' => 'gpt-image-1', 'prompt' => $prompt, 'size' => $size, 'n' => 1]);
         $data = $response['data'][0]['b64_json'] ?? '';
         return $data !== '' ? $this->toPng(base64_decode($data)) : null;
     }
@@ -362,7 +449,7 @@ class SmpFestival
         return (string)ob_get_clean();
     }
 
-    /** Render the branded greeting over the artwork with wkhtmltoimage. */
+    /** Render the branded square greeting image over the artwork with wkhtmltoimage. */
     private function render(array $festival, string $art, string $kind, int $w, int $h, string $file): bool
     {
         $logo = '';
@@ -377,21 +464,17 @@ class SmpFestival
         $site = $esc(qa_opt(SmpConstants::OPT_IMAGE_SITE_NAME) ?: qa_opt('site_title'));
         $host = $esc(parse_url((string)qa_opt('site_url'), PHP_URL_HOST));
         $artUrl = 'file://' . $art;
-        $banner = $kind === 'banner';
         $css = 'html,body{margin:0;padding:0;width:' . $w . 'px;height:' . $h . 'px;overflow:hidden;font-family:"DejaVu Sans",sans-serif}'
             . '.bg{position:absolute;left:0;top:0;width:' . $w . 'px;height:' . $h . 'px;background:url(' . $artUrl . ') center center no-repeat;'
             . '-webkit-background-size:cover;background-size:cover}'
             . '.shade{position:absolute;left:0;top:0;width:' . $w . 'px;height:' . $h . 'px;'
-            . ($banner
-                ? 'background:-webkit-linear-gradient(left,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 48%,rgba(0,0,0,0) 75%)}'
-                : 'background:-webkit-linear-gradient(top,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.85) 100%)}')
+            . 'background:-webkit-linear-gradient(top,rgba(0,0,0,0) 45%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.85) 100%)}'
             . '.text{position:absolute;color:#fff;text-shadow:0 3px 12px rgba(0,0,0,.6);'
-            . ($banner ? 'left:56px;top:70px;width:640px}' : 'left:70px;right:70px;bottom:150px;text-align:center}')
-            . '.greeting{font-weight:bold;line-height:1.1;font-size:' . ($banner ? 64 : 84) . 'px}'
-            . '.msg{margin-top:' . ($banner ? 18 : 26) . 'px;font-size:' . ($banner ? 24 : 32) . 'px;line-height:1.35;opacity:.95}'
-            . '.foot{position:absolute;white-space:nowrap;color:#fff;font-size:' . ($banner ? 20 : 26) . 'px;text-shadow:0 2px 8px rgba(0,0,0,.7);'
-            . ($banner ? 'left:56px;bottom:40px}' : 'left:0;right:0;bottom:50px;text-align:center}')
-            . '.logo{height:' . ($banner ? 40 : 56) . 'px;vertical-align:middle;margin-right:14px;background:#fff;border-radius:10px;padding:5px}'
+            . 'left:70px;right:70px;bottom:150px;text-align:center}'
+            . '.greeting{font-weight:bold;line-height:1.1;font-size:84px}'
+            . '.msg{margin-top:26px;font-size:32px;line-height:1.35;opacity:.95}'
+            . '.foot{position:absolute;white-space:nowrap;color:#fff;font-size:26px;text-shadow:0 2px 8px rgba(0,0,0,.7);left:0;right:0;bottom:50px;text-align:center}'
+            . '.logo{height:56px;vertical-align:middle;margin-right:14px;background:#fff;border-radius:10px;padding:5px}'
             . '.site{font-weight:bold}.host{opacity:.85}';
         $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' . $css . '</style></head><body>'
             . '<div class="bg"></div><div class="shade"></div>'
