@@ -6,8 +6,6 @@
  */
 class SmpImageGenerator
 {
-    // Regex pattern to match a balanced {…} group (up to 3 levels of nesting)
-    private const BRACE_PATTERN = '\\{(?:[^{}]|\\{(?:[^{}]|\\{[^{}]*\\})*\\})*\\}';
 
     private int $width;
     private int $height;
@@ -1030,184 +1028,16 @@ body{width:{{WIDTH}}px;height:{{HEIGHT}}px;background:linear-gradient(180deg,#2d
     }
 
     /**
-     * Replace the MathJax/KaTeX math ($$...$$, $...$, \(...\), \[...\]) in plain text with a Unicode
-     * approximation (also used for meta descriptions and titles).
+     * Replace the MathJax/KaTeX math in plain text with a Unicode approximation
+     * (implemented in the mathjax plugin, shared with meta descriptions, feeds and emails).
      */
     public static function mathToUnicode(string $text): string
     {
-        $convert = function ($m) {
-            return self::latexToUnicode($m[1]);
-        };
-        $display = function ($m) {
-            return ' ' . self::latexToUnicode($m[1]) . ' ';
-        };
-        $text = preg_replace_callback('/\$\$(.+?)\$\$/s', $display, $text);
-        $text = preg_replace_callback('/\\\\\[(.+?)\\\\\]/s', $display, $text);
-        $text = preg_replace_callback('/(?<![\$\\\\])\$(?!\$)(.+?)(?<![\$\\\\])\$(?!\$)/s', $convert, $text);
-        $text = preg_replace_callback('/\\\\\((.+?)\\\\\)/s', $convert, $text);
-        return str_replace('\\$', '$', $text);
-    }
-
-    /** Characters each command stands for; commands are matched as whole words (\le never matches \left). */
-    private const LATEX_COMMANDS = [
-        'alpha'=>'α', 'beta'=>'β', 'gamma'=>'γ', 'delta'=>'δ', 'epsilon'=>'ε', 'varepsilon'=>'ε',
-        'zeta'=>'ζ', 'eta'=>'η', 'theta'=>'θ', 'vartheta'=>'ϑ', 'iota'=>'ι', 'kappa'=>'κ',
-        'lambda'=>'λ', 'mu'=>'μ', 'nu'=>'ν', 'xi'=>'ξ', 'pi'=>'π', 'varpi'=>'ϖ',
-        'rho'=>'ρ', 'varrho'=>'ϱ', 'sigma'=>'σ', 'varsigma'=>'ς', 'tau'=>'τ', 'upsilon'=>'υ',
-        'phi'=>'φ', 'varphi'=>'φ', 'chi'=>'χ', 'psi'=>'ψ', 'omega'=>'ω',
-        'Gamma'=>'Γ', 'Delta'=>'Δ', 'Theta'=>'Θ', 'Lambda'=>'Λ', 'Xi'=>'Ξ', 'Pi'=>'Π',
-        'Sigma'=>'Σ', 'Upsilon'=>'Υ', 'Phi'=>'Φ', 'Psi'=>'Ψ', 'Omega'=>'Ω',
-        'leftrightarrow'=>'↔', 'Leftrightarrow'=>'⇔', 'longrightarrow'=>'⟶', 'Longrightarrow'=>'⟹',
-        'rightarrow'=>'→', 'leftarrow'=>'←', 'Rightarrow'=>'⇒', 'Leftarrow'=>'⇐',
-        'uparrow'=>'↑', 'downarrow'=>'↓', 'mapsto'=>'↦', 'to'=>'→', 'gets'=>'←',
-        'implies'=>'⟹', 'impliedby'=>'⟸', 'iff'=>'⟺',
-        'subseteq'=>'⊆', 'supseteq'=>'⊇', 'subset'=>'⊂', 'supset'=>'⊃', 'subsetneq'=>'⊊', 'supsetneq'=>'⊋',
-        'in'=>'∈', 'notin'=>'∉', 'ni'=>'∋', 'emptyset'=>'∅', 'varnothing'=>'∅',
-        'cup'=>'∪', 'cap'=>'∩', 'bigcup'=>'⋃', 'bigcap'=>'⋂', 'setminus'=>'∖',
-        'infty'=>'∞', 'partial'=>'∂', 'nabla'=>'∇', 'forall'=>'∀', 'exists'=>'∃', 'nexists'=>'∄',
-        'approx'=>'≈', 'equiv'=>'≡', 'cong'=>'≅', 'simeq'=>'≃', 'sim'=>'∼', 'propto'=>'∝',
-        'times'=>'×', 'div'=>'÷', 'cdot'=>'·', 'ast'=>'∗', 'star'=>'⋆', 'circ'=>'∘', 'bullet'=>'•',
-        'leq'=>'≤', 'geq'=>'≥', 'le'=>'≤', 'ge'=>'≥', 'leqslant'=>'≤', 'geqslant'=>'≥',
-        'neq'=>'≠', 'ne'=>'≠', 'lt'=>'<', 'gt'=>'>', 'll'=>'≪', 'gg'=>'≫', 'prec'=>'≺', 'succ'=>'≻',
-        'neg'=>'¬', 'lnot'=>'¬', 'land'=>'∧', 'lor'=>'∨', 'wedge'=>'∧', 'vee'=>'∨',
-        'oplus'=>'⊕', 'otimes'=>'⊗', 'odot'=>'⊙', 'top'=>'⊤', 'bot'=>'⊥', 'vdash'=>'⊢', 'models'=>'⊨',
-        'mid'=>'|', 'vert'=>'|', 'lvert'=>'|', 'rvert'=>'|', 'Vert'=>'‖', 'lVert'=>'‖', 'rVert'=>'‖',
-        'langle'=>'⟨', 'rangle'=>'⟩', 'lfloor'=>'⌊', 'rfloor'=>'⌋', 'lceil'=>'⌈', 'rceil'=>'⌉',
-        'int'=>'∫', 'oint'=>'∮', 'sum'=>'Σ', 'prod'=>'Π',
-        'ldots'=>'…', 'dots'=>'…', 'dotsc'=>'…', 'dotsb'=>'…', 'cdots'=>'⋯', 'vdots'=>'⋮', 'ddots'=>'⋱',
-        'pm'=>'±', 'mp'=>'∓', 'prime'=>'′', 'aleph'=>'ℵ', 'ell'=>'ℓ', 'hbar'=>'ℏ', 'angle'=>'∠',
-        'triangle'=>'△', 'square'=>'□', 'checkmark'=>'✓', 'degree'=>'°', 'perp'=>'⊥', 'parallel'=>'∥',
-        'log'=>'log', 'ln'=>'ln', 'lg'=>'lg', 'exp'=>'exp', 'sin'=>'sin', 'cos'=>'cos', 'tan'=>'tan',
-        'cot'=>'cot', 'sec'=>'sec', 'csc'=>'csc', 'arcsin'=>'arcsin', 'arccos'=>'arccos', 'arctan'=>'arctan',
-        'sinh'=>'sinh', 'cosh'=>'cosh', 'tanh'=>'tanh', 'max'=>'max', 'min'=>'min', 'sup'=>'sup', 'inf'=>'inf',
-        'lim'=>'lim', 'limsup'=>'lim sup', 'liminf'=>'lim inf', 'det'=>'det', 'dim'=>'dim', 'ker'=>'ker',
-        'gcd'=>'gcd', 'lcm'=>'lcm', 'deg'=>'deg', 'arg'=>'arg', 'Pr'=>'Pr', 'mod'=>' mod ', 'bmod'=>' mod ',
-        'quad'=>' ', 'qquad'=>' ', 'space'=>' ',
-    ];
-
-    /** Combining marks for accents: \hat{x} → x̂ etc. */
-    private const LATEX_ACCENTS = [
-        'hat'=>"\u{0302}", 'widehat'=>"\u{0302}", 'bar'=>"\u{0304}", 'overline'=>"\u{0305}",
-        'tilde'=>"\u{0303}", 'widetilde'=>"\u{0303}", 'vec'=>"\u{20D7}", 'overrightarrow'=>"\u{20D7}",
-        'dot'=>"\u{0307}", 'ddot'=>"\u{0308}", 'underline'=>"\u{0332}",
-    ];
-
-    /**
-     * Convert a LaTeX math expression to a Unicode approximation.
-     */
-    private static function latexToUnicode(string $latex): string
-    {
-        $s = trim(html_entity_decode($latex, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        $braceRe = self::BRACE_PATTERN;
-        $inner = function ($group) {
-            return self::latexToUnicode(substr($group, 1, -1));
-        };
-
-        // Environments: matrices, cases, arrays and aligned blocks become rows separated by "; "
-        $s = preg_replace_callback('/\\\\begin\{([^{}]+)\}(.*?)\\\\end\{\1\}/s', function ($m) {
-            $env = rtrim($m[1], '*');
-            $body = $m[2];
-            if (in_array($env, ['array', 'tabular'], true)) {
-                $body = preg_replace('/^\s*' . self::BRACE_PATTERN . '/', '', $body);
-            }
-            $body = preg_replace('/\\\\hline/', '', $body);
-            $rows = array_filter(array_map('trim', preg_split('/\\\\\\\\/', $body)), 'strlen');
-            $rowTexts = [];
-            foreach ($rows as $row) {
-                $rowTexts[] = implode(' ', array_map(function ($c) {
-                    return self::latexToUnicode(trim($c));
-                }, explode('&', $row)));
-            }
-            $joined = implode('; ', $rowTexts);
-            $brackets = ['pmatrix' => ['(', ')'], 'bmatrix' => ['[', ']'], 'Bmatrix' => ['{', '}'], 'vmatrix' => ['|', '|'], 'Vmatrix' => ['‖', '‖'], 'cases' => ['{ ', ' }']];
-            return isset($brackets[$env]) ? $brackets[$env][0] . $joined . $brackets[$env][1] : $joined;
-        }, $s);
-
-        // Fractions and binomials (nested braces supported)
-        $s = preg_replace_callback('/\\\\[dt]?frac\s*(' . $braceRe . ')\s*(' . $braceRe . ')/', function ($m) use ($inner) {
-            return '(' . $inner($m[1]) . '/' . $inner($m[2]) . ')';
-        }, $s);
-        $s = preg_replace_callback('/\\\\[dt]?binom\s*(' . $braceRe . ')\s*(' . $braceRe . ')/', function ($m) use ($inner) {
-            return 'C(' . $inner($m[1]) . ',' . $inner($m[2]) . ')';
-        }, $s);
-
-        // Square roots: \sqrt{x} → √(x), \sqrt[n]{x} → ⁿ√(x)
-        $s = preg_replace_callback('/\\\\sqrt\s*(?:\[([^\]]+)\])?\s*(' . $braceRe . ')/', function ($m) use ($inner) {
-            return ($m[1] !== '' ? self::latexToUnicode($m[1]) : '') . '√(' . $inner($m[2]) . ')';
-        }, $s);
-        $s = preg_replace('/\\\\pmod\s*\{([^{}]*)\}/', ' (mod $1)', $s);
-
-        // Number sets and text-like commands: keep their content
-        $s = preg_replace_callback('/\\\\mathbb\s*\{([A-Za-z])\}/', function ($m) {
-            $sets = ['N' => 'ℕ', 'Z' => 'ℤ', 'Q' => 'ℚ', 'R' => 'ℝ', 'C' => 'ℂ', 'P' => 'ℙ'];
-            return $sets[$m[1]] ?? $m[1];
-        }, $s);
-        $s = preg_replace_callback('/\\\\(?:text|textbf|textit|textrm|texttt|textsf|mathrm|mathbf|mathit|mathsf|mathtt|mathcal|mathbb|mathfrak|boldsymbol|bm|operatorname|mbox|hbox)\s*(' . $braceRe . ')/', function ($m) {
-            return substr($m[1], 1, -1);
-        }, $s);
-
-        // Accents: \hat{x} → x̂ (a mark after each character)
-        $s = preg_replace_callback('/\\\\(' . implode('|', array_keys(self::LATEX_ACCENTS)) . ')(?![a-zA-Z])\s*(' . $braceRe . '|\\\\[a-zA-Z]+|[a-zA-Z0-9])/', function ($m) {
-            $body = $m[2][0] === '{' ? substr($m[2], 1, -1) : $m[2];
-            $chars = preg_split('//u', self::latexToUnicode($body), -1, PREG_SPLIT_NO_EMPTY);
-            return implode('', array_map(function ($c) use ($m) {
-                return $c === ' ' ? $c : $c . self::LATEX_ACCENTS[$m[1]];
-            }, $chars));
-        }, $s);
-
-        // Escaped characters and spacing commands
-        $s = str_replace(['\\{', '\\}', '\\|', '\\%', '\\&', '\\#', '\\_', '\\$'], ["\u{E000}", "\u{E001}", '‖', '%', "\u{E002}", '#', "\u{E003}", '$'], $s);
-        $s = preg_replace('/\\\\[,;:> ]/', ' ', $s);
-        $s = str_replace('\\!', '', $s);
-
-        // Commands as whole words; sizing commands (\left, \big, \displaystyle ...) and unknown ones are dropped
-        $s = preg_replace_callback('/\\\\([a-zA-Z]+)/', function ($m) {
-            $value = self::LATEX_COMMANDS[$m[1]] ?? '';
-            // Function names (\log, \max ...) need spaces around them, as in typeset math
-            return preg_match('/^[a-z]/i', $value) ? ' ' . trim($value) . ' ' : $value;
-        }, $s);
-
-        // Superscripts and subscripts
-        $superMap = ['0'=>'⁰','1'=>'¹','2'=>'²','3'=>'³','4'=>'⁴','5'=>'⁵','6'=>'⁶','7'=>'⁷','8'=>'⁸','9'=>'⁹',
-            'n'=>'ⁿ','i'=>'ⁱ','k'=>'ᵏ','m'=>'ᵐ','x'=>'ˣ','y'=>'ʸ','T'=>'ᵀ','+'=>'⁺','-'=>'⁻','('=>'⁽',')'=>'⁾','='=>'⁼','′'=>'′','*'=>'*'];
-        $subMap = ['0'=>'₀','1'=>'₁','2'=>'₂','3'=>'₃','4'=>'₄','5'=>'₅','6'=>'₆','7'=>'₇','8'=>'₈','9'=>'₉',
-            'a'=>'ₐ','e'=>'ₑ','h'=>'ₕ','i'=>'ᵢ','j'=>'ⱼ','k'=>'ₖ','l'=>'ₗ','m'=>'ₘ','n'=>'ₙ','o'=>'ₒ','p'=>'ₚ',
-            'r'=>'ᵣ','s'=>'ₛ','t'=>'ₜ','u'=>'ᵤ','v'=>'ᵥ','x'=>'ₓ','+'=>'₊','-'=>'₋','='=>'₌','('=>'₍',')'=>'₎'];
-        $script = function ($body, $map, $marker) {
-            $body = trim($body);
-            $chars = preg_split('//u', $body, -1, PREG_SPLIT_NO_EMPTY);
-            $out = '';
-            foreach ($chars as $c) {
-                if (!isset($map[$c])) {
-                    return $marker . (count($chars) > 1 ? '(' . $body . ')' : $body);
-                }
-                $out .= $map[$c];
-            }
-            return $out;
-        };
-        for ($pass = 0; $pass < 3 && preg_match('/[\^_]\s*\{[^{}]*\}/', $s); $pass++) {
-            $s = preg_replace_callback('/\^\s*\{([^{}]*)\}/', function ($m) use ($script, $superMap) {
-                return $script($m[1], $superMap, '^');
-            }, $s);
-            $s = preg_replace_callback('/_\s*\{([^{}]*)\}/', function ($m) use ($script, $subMap) {
-                return $script($m[1], $subMap, '_');
-            }, $s);
+        $shared = (defined('QA_PLUGIN_DIR') ? QA_PLUGIN_DIR : dirname(__DIR__) . '/') . 'mathjax/qa-latex-unicode.php';
+        if (!class_exists('QaLatexUnicode') && file_exists($shared)) {
+            require_once $shared;
         }
-        $s = preg_replace_callback('/\^\s*([^\s{}])/u', function ($m) use ($script, $superMap) {
-            return $script($m[1], $superMap, '^');
-        }, $s);
-        $s = preg_replace_callback('/_\s*([^\s{}])/u', function ($m) use ($script, $subMap) {
-            return $script($m[1], $subMap, '_');
-        }, $s);
-
-        // Grouping braces and alignment marks are not shown
-        $s = str_replace(['{', '}', '&', '~'], ['', '', ' ', ' '], $s);
-        $s = str_replace(["\u{E000}", "\u{E001}", "\u{E002}", "\u{E003}"], ['{', '}', '&', '_'], $s);
-        $s = preg_replace('/\s+/u', ' ', trim($s));
-        $s = preg_replace('/([(\[⌊⌈]) /u', '$1', $s);
-        $s = preg_replace('/ ([)\],⌋⌉])/u', '$1', $s);
-
-        return $s;
+        return class_exists('QaLatexUnicode') ? QaLatexUnicode::mathToUnicode($text) : $text;
     }
 
     /**
