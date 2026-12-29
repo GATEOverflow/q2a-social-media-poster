@@ -243,14 +243,14 @@ class SmpImageGenerator
             return $html;
         }
 
-        $proc = proc_open(
+        $proc = @proc_open(
             ['node', $script],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes
         );
 
         if (!is_resource($proc)) {
-            return $html;
+            return $this->mathToUnicodeFallback($html, 'could not start node');
         }
 
         fwrite($pipes[0], $html);
@@ -261,7 +261,24 @@ class SmpImageGenerator
         fclose($pipes[2]);
 
         $exitCode = proc_close($proc);
-        return ($exitCode === 0 && !empty($output)) ? $output : $html;
+        if ($exitCode === 0 && !empty($output)) {
+            return $output;
+        }
+        return $this->mathToUnicodeFallback($html, 'katex-render.js exited with code ' . $exitCode);
+    }
+
+    /**
+     * Without Node.js KaTeX the image would show raw LaTeX: show readable Unicode math instead
+     * (shared converter in the mathjax plugin) and log why.
+     */
+    private function mathToUnicodeFallback(string $html, string $reason): string
+    {
+        error_log('SMP: server-side KaTeX unavailable (' . $reason . '); using Unicode math. Install Node.js (apt install nodejs).');
+        $shared = (defined('QA_PLUGIN_DIR') ? QA_PLUGIN_DIR : dirname(__DIR__) . '/') . 'mathjax/qa-latex-unicode.php';
+        if (!class_exists('QaLatexUnicode') && file_exists($shared)) {
+            require_once $shared;
+        }
+        return class_exists('QaLatexUnicode') ? QaLatexUnicode::mathToUnicodeHtml($html) : $html;
     }
 
     /**
