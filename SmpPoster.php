@@ -387,6 +387,15 @@ class SmpPoster
                 'is_anonymous' => 'true',
                 'explanation' => $poll['explanation'] ?? '',
             ];
+        } elseif (!empty($imageUrl) && mb_strlen(html_entity_decode(strip_tags($message), ENT_QUOTES | ENT_HTML5, 'UTF-8')) > 1024) {
+            // Photo captions are limited to 1024 characters: send the full text with the image shown above it
+            $url = "https://api.telegram.org/bot" . urlencode($botToken) . "/sendMessage";
+            $postData = [
+                'chat_id' => $chatId,
+                'text' => $message,
+                'parse_mode' => 'HTML',
+                'link_preview_options' => json_encode(['url' => $imageUrl, 'prefer_large_media' => true, 'show_above_text' => true]),
+            ];
         } elseif (!empty($imageUrl)) {
             // Send photo with caption
             $url = "https://api.telegram.org/bot" . urlencode($botToken) . "/sendPhoto";
@@ -1204,6 +1213,7 @@ class SmpPoster
                 }
 
                 if ($returnCode === 0 && file_exists($outputPath)) {
+                    @chmod($outputPath, 0644);
                     return $outputPath;
                 }
             }
@@ -1266,6 +1276,7 @@ class SmpPoster
         array_map('unlink', $textFiles);
 
         if ($returnCode === 0 && file_exists($outputPath)) {
+            @chmod($outputPath, 0644);
             return $outputPath;
         }
 

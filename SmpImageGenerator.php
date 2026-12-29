@@ -1733,6 +1733,8 @@ body{width:{{WIDTH}}px;height:{{HEIGHT}}px;background:linear-gradient(180deg,#2d
         if (!file_exists($filepath)) {
             return null;
         }
+        // social networks fetch the image over HTTP: it must be readable whatever the writer's umask
+        @chmod($filepath, 0644);
 
         $siteUrl = rtrim(qa_opt('site_url'), '/');
         return $siteUrl . '/qa-uploads/smp-images/' . $filename;

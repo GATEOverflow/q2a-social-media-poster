@@ -387,6 +387,7 @@ JS;
                 mkdir(dirname($file), 0755, true);
             }
             file_put_contents($file, $png);
+            @chmod($file, 0644); // fetched over HTTP by the social networks
             return is_file($file) ? $file : null;
         } finally {
             if ($locked) {
